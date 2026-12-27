@@ -534,7 +534,7 @@ class Desk {
     this.icons = root.querySelector(":scope > .d95-icons");
     this.bar = root.querySelector(":scope > .d95-taskbar") || make("nav", { class: "d95-taskbar" }, make("div", { class: "d95-tray" }, make("span", { class: "d95-clock" })));
     this.bar.remove();
-    this.area = make("div", { class: "d95-area" }, [...root.childNodes]);
+    this.area = make("div", { class: "d95-area", role: root === document.body && !root.querySelector("main") && "main" }, [...root.childNodes]);
     this.tasks = make("div", { class: "d95-tasks", role: "group", "aria-label": w("windows") });
     this.voice = make("div", { class: "d95-say", role: "status" });
     this.bar.insertBefore(this.tasks, this.bar.querySelector(":scope > .d95-tray"));
@@ -612,6 +612,7 @@ class Desk {
     this.active = v;
     if (v) v.node.style.zIndex = v.z = ++this.z;
     for (const o of this.wins) { o.node.classList.toggle("is-active", o === v); o.task?.setAttribute("aria-pressed", String(o === v)); }
+    if (v?.task) this.tasks.scrollLeft = v.task.offsetLeft - this.tasks.offsetLeft - this.tasks.clientWidth / 2; // with many windows the bar scrolls
     this.cover();
     v?.tell("focus");
   }

@@ -19,7 +19,7 @@ for (const [text, on, where, need] of PAIRS) {
   row.append(cell("th", where, "row"));
   colours.forEach(({ of }, i) => {
     const ink = text.split(" ").sort((a, b) => contrast(of(b), of(on)) - contrast(of(a), of(on)))[0], value = Math.floor(contrast(of(ink), of(on)) * 100) / 100, td = cell("td", value.toFixed(2));
-    td.style.cssText = `color:${of(ink)};background:${of(on)}`;
+    td.style.cssText = need === 3 ? `color:${of("ink")};background:${of(on)};box-shadow:inset 4px 0 ${of(ink)}` : `color:${of(ink)};background:${of(on)}`; // an edge is shown as a line
     td.dataset.need = need;
     row.append(td);
     if (need === 4.5 && value < lowest.value) lowest = { value, where, name: names[i] };

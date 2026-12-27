@@ -35,16 +35,17 @@ test("the portfolio has at most 40 lines", () => {
 test("a screen reader finds the window, its buttons, the text and the taskbar", async ({ page }) => {
   await page.goto("/hello.html");
   await expect(page.locator("body")).toMatchAriaSnapshot(`
-    - list:
-      - listitem:
-        - link "hello.txt"
-    - region "hello.txt":
-      - button "Window menu hello.txt"
-      - heading "hello.txt" [level=1]
-      - button "Minimize hello.txt"
-      - button "Maximize hello.txt"
-      - button "Close hello.txt"
-      - paragraph: This window moves, resizes, minimizes and closes.
+    - main:
+      - list:
+        - listitem:
+          - link "hello.txt"
+      - region "hello.txt":
+        - button "Window menu hello.txt"
+        - heading "hello.txt" [level=1]
+        - button "Minimize hello.txt"
+        - button "Maximize hello.txt"
+        - button "Close hello.txt"
+        - paragraph: This window moves, resizes, minimizes and closes.
     - navigation "Taskbar":
       - group "Open windows":
         - button "hello.txt" [pressed]

@@ -255,8 +255,8 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95-page .is-min > :not(.d95-title, .d95-body) { display: none; }
 .d95-page .d95-window.is-max { position: fixed; z-index: 80000; inset: 0 0 calc(var(--d95-task) + 6px); }
 .d95-page .d95-window.is-max > .d95-body { overflow: auto; }
-.d95-page > .d95-icons { position: fixed; left: 8px; top: 16px; flex-direction: column; } /* shortcuts beside the windows, only where there is room */
-@media (max-width: 1339px) { .d95-page > .d95-icons { display: none; } }
+.d95-page > .d95-side { position: fixed; left: 8px; top: 16px; width: 75px; } /* shortcuts beside the windows, only where there is room */
+@media (max-width: 1339px) { .d95-page > .d95-side { display: none; } }
 .d95-page > .d95-taskbar { position: fixed; z-index: 90000; left: 0; right: 0; bottom: 0; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
 :root:has(> .d95-page) { scroll-padding: 12px 0 calc(var(--d95-task, 22px) * var(--d95-zoom, 1) + 18px); }
 :root:has(> .d95-page .is-max) { overflow: hidden; }
@@ -314,15 +314,17 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95-taskbar { flex: none; position: relative; z-index: 2; display: flex; align-items: center; gap: 3px; min-height: calc(var(--d95-task) + 6px); padding: 4px 2px 2px; background: var(--d95-face); color: var(--d95-ink); box-shadow: inset 0 1px var(--d95-light), inset 0 2px var(--d95-hilight); }
 .d95 .d95-taskbar > .d95-start:not([role]) { display: none; }
 .d95 .d95-taskbar :is(.d95-go, .d95-tasks > *) { min-width: 0; height: var(--d95-task); min-height: 0; padding: 2px 5px 3px; gap: 4px; background: var(--d95-face); color: var(--d95-ink); font: 12px/15px var(--d95-font); }
-.d95 .d95-taskbar .d95-go { flex: none; font-weight: 700; }
+.d95 .d95-taskbar .d95-go { flex: none; min-width: 58px; font-weight: 700; }
 .d95 .d95-taskbar .d95-go[aria-expanded="true"], .d95 .d95-taskbar .d95-go:active { box-shadow: var(--d95-pressed); padding: 3px 4px 2px 6px; }
 .d95 .d95-taskbar :is(.d95-go, .d95-tasks > *) > :is(img, svg) { flex: none; width: 16px; height: 16px; }
-.d95-tasks { flex: 1; min-width: 0; display: flex; gap: 3px; overflow: hidden; }
-.d95 .d95-tasks > * { flex: 0 1 160px; display: flex; align-items: center; justify-content: flex-start; box-shadow: var(--d95-raised); text-decoration: none; white-space: nowrap; overflow: hidden; cursor: default; }
+.d95-tasks { flex: 1; min-width: 0; display: flex; gap: 3px; overflow: auto hidden; scrollbar-width: none; }
+.d95 .d95-taskbar .d95-tasks > * { flex: 0 1 160px; min-width: 26px; display: flex; align-items: center; justify-content: flex-start; box-shadow: var(--d95-raised); text-decoration: none; white-space: nowrap; overflow: hidden; cursor: default; }
 .d95 .d95-tasks > * > span { overflow: hidden; text-overflow: ellipsis; }
 .d95 .d95-tasks > :is([aria-pressed="true"], [aria-current], :active) { font-weight: 700; background: var(--d95-dither); box-shadow: var(--d95-pressed); padding: 3px 4px 2px 6px; }
 .d95 .d95-tasks > :focus-visible { outline: 1px dotted currentColor; outline-offset: -4px; }
 .d95-tray { flex: none; display: flex; align-items: center; gap: 8px; height: var(--d95-task); margin-left: auto; padding: 0 8px; box-shadow: var(--d95-thin); }
+.d95-clock { min-width: 31px; text-align: right; }
+@media (scripting: enabled) { .d95-page:not([data-ready]) > .d95-taskbar { padding-left: 63px; } } /* the place of the start button, so that nothing moves when it comes */
 .d95 .d95-tray a { display: inline-block; padding: 0 3px 1px; color: var(--d95-ink); text-decoration: none; }
 .d95 .d95-tray a:hover { text-decoration: underline; }
 .d95 .d95-tray a[aria-current] { background: var(--d95-mark); color: var(--d95-mark-ink); } /* the language, white in a dark blue square */

@@ -90,19 +90,32 @@ def trace(o: np.ndarray, d: np.ndarray, mood: tuple, depth: int = 3) -> np.ndarr
     return colour
 
 
-def draw(size: tuple[int, int], angle: float, height: float, away: float, mood: str, fine: int = 2, wide: float = 0.62) -> Image.Image:
-    """One picture. angle: place of the camera on its circle, fine: rays per pixel in each direction."""
-    w, h = size[0] * fine, size[1] * fine
+def draw(size: tuple[int, int], angle: float, height: float, away: float, mood: str, wide: float = 0.62) -> Image.Image:
+    """One picture. angle: place of the camera on its circle. One ray for a pixel, and eight more where the picture has an edge."""
+    w, h = size
     eye = np.array([np.sin(angle) * away, height, np.cos(angle) * away], np.float32)
     ahead = unit(np.array([0, 0.62, 0], np.float32) - eye)
     right = unit(np.cross(ahead, [0, 1, 0])).astype(np.float32)
-    top = np.cross(right, ahead)
-    x, y = np.meshgrid((np.arange(w, dtype=np.float32) + 0.5) / w * 2 - 1, 1 - (np.arange(h, dtype=np.float32) + 0.5) / h * 2)
-    d = unit(ahead + x.reshape(-1, 1) * right * wide + y.reshape(-1, 1) * top * wide * size[1] / size[0]).astype(np.float32)
-    rows = [trace(np.broadcast_to(eye, part.shape).astype(np.float32), part, MOODS[mood]) for part in np.array_split(d, max(1, len(d) // 300_000))]
-    im = np.clip(np.concatenate(rows).reshape(h, w, 3), 0, 1) ** (1 / 1.25)
-    im = im.reshape(size[1], fine, size[0], fine, 3).mean((1, 3))
-    return Image.fromarray((im * 255 + 0.5).astype(np.uint8))
+    top = np.cross(right, ahead).astype(np.float32)
+
+    def rays(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        d = unit(ahead + (x / w * 2 - 1)[:, None] * right * wide + (1 - y / h * 2)[:, None] * top * wide * h / w).astype(np.float32)
+        parts = np.array_split(d, max(1, len(d) // 200_000))
+        return np.clip(np.concatenate([trace(np.broadcast_to(eye, q.shape).astype(np.float32), q, MOODS[mood]) for q in parts]), 0, 1)
+
+    y, x = (a.ravel().astype(np.float32) for a in np.mgrid[0:h, 0:w])
+    im = rays(x + 0.5, y + 0.5).reshape(h, w, 3)
+    step = np.zeros((h, w), np.float32)
+    for axis in (0, 1):
+        diff = np.abs(np.diff(im, axis=axis)).max(-1)
+        low, high = (np.s_[:-1], np.s_[1:]) if axis == 0 else (np.s_[:, :-1], np.s_[:, 1:])
+        step[low], step[high] = np.maximum(step[low], diff), np.maximum(step[high], diff)
+    edge = np.flatnonzero(step.ravel() > 0.035)
+    places = [(a, b) for a in (1 / 6, 1 / 2, 5 / 6) for b in (1 / 6, 1 / 2, 5 / 6) if (a, b) != (1 / 2, 1 / 2)]
+    more = sum(rays(x[edge] + a, y[edge] + b) for a, b in places)
+    im = im.reshape(-1, 3)
+    im[edge] = (im[edge] + more) / 9
+    return Image.fromarray((im.reshape(h, w, 3) ** (1 / 1.25) * 255 + 0.5).astype(np.uint8))
 
 
 def photos() -> None:
@@ -120,7 +133,7 @@ def film(first: int, last: int, folder: Path) -> None:
         a = 2 * np.pi * i / FRAMES
         path = folder / f"{i:04d}.png"
         if not path.exists():
-            draw(SIZE, 0.55 + a, 1.9 + 0.55 * np.sin(a), 6.6 + 0.7 * np.cos(2 * a), "noon", fine=1 if len(sys.argv) > 5 else 2).save(path)
+            draw(SIZE, 0.55 + a, 1.9 + 0.55 * np.sin(a), 6.6 + 0.7 * np.cos(2 * a), "noon").save(path)
     print("frames", first, "to", last, flush=True)
 
 

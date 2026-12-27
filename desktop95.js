@@ -191,7 +191,7 @@ function popup(ul, opener) {
 function taskbar(bar) {
   const ul = bar.querySelector(":scope > .d95-start");
   if (ul) {
-    const text = ul.dataset.label || word(bar, "start"), go = make("button", { type: "button", class: "d95-go", "aria-haspopup": "menu", "aria-expanded": "false" }, ul.dataset.icon && make("img", { src: ul.dataset.icon, alt: "" }), text);
+    const text = ul.dataset.label || word(bar, "start"), go = make("button", { type: "button", class: "d95-go", "aria-haspopup": "menu", "aria-expanded": "false" }, ul.dataset.icon ? make("img", { src: ul.dataset.icon, alt: "" }) : sign("window"), text);
     ul.setAttribute("aria-label", text);
     bar.prepend(go);
     go.addEventListener("click", popup(ul, () => go));
@@ -296,8 +296,8 @@ class Frame {
     const picture = this.heading.querySelector("img"), b = this.buttons = {}, title = idOf(this.heading, "title");
     this.icon = picture?.getAttribute("src");
     if (picture) Object.assign(picture, { alt: "", draggable: false });
-    for (const [name, act] of Object.entries(buttons)) { b[name] = button(home, name, act, { id: `${this.id}-${name}` }); b[name].setAttribute("aria-labelledby", `${b[name].id} ${title}`); } // "Close hello.txt"
-    if (sys) this.sys = make("button", { type: "button", class: "d95-sys", id: `${this.id}-menu`, "aria-label": word(home, "menu"), "aria-labelledby": `${this.id}-menu ${title}`, "aria-haspopup": "menu", "aria-expanded": "false" }, picture || sign("window"));
+    for (const [name, act] of Object.entries(buttons)) { b[name] = button(home.root, name, act, { id: `${this.id}-${name}` }); b[name].setAttribute("aria-labelledby", `${b[name].id} ${title}`); } // "Close hello.txt"
+    if (sys) this.sys = make("button", { type: "button", class: "d95-sys", id: `${this.id}-menu`, "aria-label": word(home.root, "menu"), "aria-labelledby": `${this.id}-menu ${title}`, "aria-haspopup": "menu", "aria-expanded": "false" }, picture || sign("window"));
     this.head = make("header", { class: "d95-title" }, this.sys || picture, this.heading, make("span", { class: "d95-buttons" }, Object.values(b)));
     const kids = [...node.childNodes].filter((n) => n !== this.heading), part = (css) => kids.filter((n) => n.matches?.(css));
     this.body = part(".d95-body")[0];
@@ -333,7 +333,7 @@ class Win extends Frame {
     super(home, node, { ...(!dialog && { minimize: () => this.minimize() }), ...(!dialog && !fixed && { maximize: () => this.maximize() }), close: () => this.close() }, !dialog);
     Object.assign(this, { fixed, dialog, state: "closed", box: { x: n("x"), y: n("y"), w: n("w"), h: n("h") } });
     this.drag(this.head, (s, dx, dy) => ({ x: s.x + dx, y: s.y + dy }));
-    if (dialog) return;
+    if (dialog) { node.addEventListener("pointerdown", (e) => { if (e.target === node) this.blink(e); }); return; }
     for (const way of ["e", "s", "se"]) {
       const g = make("span", { class: "d95-grip", "data-way": way }, way === "se" && ridges());
       node.append(g);
@@ -344,6 +344,13 @@ class Win extends Frame {
     this.head.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) this.maximize(); });
     node.addEventListener("pointerdown", () => { if (home.active !== this) home.activate(this); }, true);
     node.addEventListener("focusin", () => { if (home.active !== this) home.activate(this); });
+  }
+
+  /** A click beside a dialog: its title blinks, so that everybody sees what waits for an answer. */
+  blink({ clientX: x, clientY: y }) {
+    const r = this.node.getBoundingClientRect();
+    if ((x > r.left && x < r.right && y > r.top && y < r.bottom) || calm()) return;
+    for (let i = 0; i < 6; i++) setTimeout(() => this.node.classList.toggle("is-idle", i % 2 === 0), i * 70);
   }
 
   size() { const n = this.node; return { x: this.box.x ?? n.offsetLeft, y: this.box.y ?? n.offsetTop, w: n.offsetWidth, h: n.offsetHeight }; }

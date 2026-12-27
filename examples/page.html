@@ -31,7 +31,7 @@
     </div>
   </section>
 
-  <section class="d95-window d95-wide" id="film">
+  <section class="d95-window" id="film">
     <h2><img src="../icons/player-16.png" alt="">Film</h2>
     <div class="d95-body">
       <figure class="d95-player">
@@ -47,24 +47,7 @@
     <div class="d95-body d95-read">
       <p>For every pixel a ray starts in the camera and goes through that pixel into the picture. A quadratic equation says whether it meets a ball, and how far away. The shortest distance wins.</p>
       <p>On a ball the ray is mirrored and starts again, up to three times. That is why you see the chessboard in the balls, and in it the other balls. When a ray meets nothing, it takes the colour of the sky.</p>
-      <p>From every point on the floor one more ray goes to the sun. If a ball is in its way, the point lies in a shadow.</p>
-    </div>
-  </section>
-
-  <section class="d95-window" id="code">
-    <h2><img src="../icons/term-16.png" alt="">The equation</h2>
-    <div class="d95-body d95-read">
-      <p>This part decides what a ray meets. It runs for 300,000 rays at once, that is why there is no loop over pixels:</p>
-      <pre class="d95-screen" tabindex="0" role="group" aria-label="The equation">def nearest(o, d):
-    best = np.full(len(d), np.inf)
-    for c, r in BALLS:
-        oc = o - c
-        b = (oc * d).sum(-1)
-        h = b * b - ((oc * oc).sum(-1) - r * r)
-        t = -b - np.sqrt(np.maximum(h, 0))
-        hit = (h &gt; 0) &amp; (t &gt; 1e-3) &amp; (t &lt; best)
-        best[hit] = t[hit]
-    return best</pre>
+      <p>From every point that a ray meets, one more goes to the sun. If a ball is in its way, the point lies in a shadow.</p>
     </div>
   </section>
 
@@ -81,6 +64,23 @@
     </div>
   </section>
 
+  <section class="d95-window" id="code">
+    <h2><img src="../icons/term-16.png" alt="">The equation</h2>
+    <div class="d95-body d95-read">
+      <p>The core of it, shortened a little. It runs for 200,000 rays at once, that is why there is no loop over pixels:</p>
+      <pre class="d95-screen" tabindex="0" role="group" aria-label="The equation">def nearest(o, d):
+    best = np.full(len(d), np.inf)
+    for c, r in BALLS:
+        oc = o - c
+        b = (oc * d).sum(-1)
+        h = b * b - ((oc * oc).sum(-1) - r * r)
+        t = -b - np.sqrt(np.maximum(h, 0))
+        hit = (h &gt; 0) &amp; (t &gt; 1e-3) &amp; (t &lt; best)
+        best[hit] = t[hit]
+    return best</pre>
+    </div>
+  </section>
+
   <section class="d95-window" id="numbers">
     <h2><img src="../icons/chart-16.png" alt="">Numbers</h2>
     <div class="d95-body d95-read">
@@ -88,7 +88,7 @@
         <thead><tr><th>What</th><th>How much</th></tr></thead>
         <tbody>
           <tr><td>Picture</td><td>960 x 540 pixels</td></tr>
-          <tr><td>Rays from the camera</td><td>4 for every pixel, 2 million for a frame</td></tr>
+          <tr><td>Rays from the camera</td><td>one for every pixel, nine where there is an edge</td></tr>
           <tr><td>Mirrored again</td><td>up to 3 times</td></tr>
           <tr><td>Film</td><td>192 frames, 24 every second</td></tr>
           <tr><td>Balls</td><td>6</td></tr>
@@ -111,7 +111,7 @@
     </div>
   </section>
 
-  <section class="d95-window d95-wide" id="end">
+  <section class="d95-window" id="end">
     <h2><img src="../icons/window-16.png" alt="">That is all</h2>
     <div class="d95-body d95-read">
       <p>Take the page, put your own sections in and keep the rest.</p>
@@ -126,8 +126,8 @@
     <a href="#top"><img src="../icons/photos-16.png" alt=""><span>Chrome balls</span></a>
     <a href="#film"><img src="../icons/player-16.png" alt=""><span>Film</span></a>
     <a href="#how"><img src="../icons/lamp-16.png" alt=""><span>How a ray travels</span></a>
-    <a href="#code"><img src="../icons/term-16.png" alt=""><span>The equation</span></a>
     <a href="#photos"><img src="../icons/photos-16.png" alt=""><span>Photos</span></a>
+    <a href="#code"><img src="../icons/term-16.png" alt=""><span>The equation</span></a>
     <a href="#numbers"><img src="../icons/chart-16.png" alt=""><span>Numbers</span></a>
     <a href="#files"><img src="../icons/folder-16.png" alt=""><span>Files</span></a>
   </div>

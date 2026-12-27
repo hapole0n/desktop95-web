@@ -15,6 +15,8 @@ from pathlib import Path
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import newTable
+from fontTools.ttLib.tables.ttProgram import Program
 from PIL import ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / "fonts"
@@ -82,6 +84,12 @@ def build(source: Path, family: str, style: str, file: str, size: int) -> None:
     weight = 700 if style == "Bold" else 400
     fb.setupOS2(sTypoAscender=up * UNIT, sTypoDescender=-down * UNIT, usWinAscent=up * UNIT, usWinDescent=down * UNIT, usWeightClass=weight)
     fb.setupPost()
+    # FreeType (Linux) bends the letters of a font that has no instructions, to make them sharper. These are sharp already.
+    # A program of more than 7 bytes that does nothing (push 0, pop, four times) tells it to leave them alone.
+    fb.font["prep"] = newTable("prep")
+    fb.font["prep"].program = Program()
+    fb.font["prep"].program.fromBytecode([0xB0, 0x00, 0x21] * 4)
+    fb.font["maxp"].maxStackElements = 1
     fb.font.flavor = "woff2"
     path = OUT / f"{short}.woff2"
     fb.save(path)

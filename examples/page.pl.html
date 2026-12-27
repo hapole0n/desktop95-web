@@ -31,7 +31,7 @@
     </div>
   </section>
 
-  <section class="d95-window d95-wide" id="film">
+  <section class="d95-window" id="film">
     <h2><img src="../icons/player-16.png" alt="">Film</h2>
     <div class="d95-body">
       <figure class="d95-player">
@@ -47,24 +47,7 @@
     <div class="d95-body d95-read">
       <p>Dla każdego piksela z kamery wychodzi promień, który przechodzi przez ten piksel w głąb obrazu. Równanie kwadratowe mówi, czy trafia w kulę i jak daleko. Liczy się najkrótsza odległość.</p>
       <p>Na kuli promień odbija się i rusza od nowa, najwyżej trzy razy. Dlatego w kulach widać szachownicę, a w niej pozostałe kule. Promień, który w nic nie trafi, dostaje kolor nieba.</p>
-      <p>Z każdego punktu podłogi wychodzi jeszcze jeden promień, w stronę słońca. Jeśli po drodze stoi kula, punkt leży w cieniu.</p>
-    </div>
-  </section>
-
-  <section class="d95-window" id="code">
-    <h2><img src="../icons/term-16.png" alt="">Równanie</h2>
-    <div class="d95-body d95-read">
-      <p>Ten fragment decyduje, w co trafia promień. Działa dla 300 000 promieni naraz, dlatego nie ma tu pętli po pikselach:</p>
-      <pre class="d95-screen" tabindex="0" role="group" aria-label="Równanie">def nearest(o, d):
-    best = np.full(len(d), np.inf)
-    for c, r in BALLS:
-        oc = o - c
-        b = (oc * d).sum(-1)
-        h = b * b - ((oc * oc).sum(-1) - r * r)
-        t = -b - np.sqrt(np.maximum(h, 0))
-        hit = (h &gt; 0) &amp; (t &gt; 1e-3) &amp; (t &lt; best)
-        best[hit] = t[hit]
-    return best</pre>
+      <p>Z każdego trafionego punktu wychodzi jeszcze jeden promień, w stronę słońca. Jeśli po drodze stoi kula, punkt leży w cieniu.</p>
     </div>
   </section>
 
@@ -81,6 +64,23 @@
     </div>
   </section>
 
+  <section class="d95-window" id="code">
+    <h2><img src="../icons/term-16.png" alt="">Równanie</h2>
+    <div class="d95-body d95-read">
+      <p>Najważniejszy fragment, trochę skrócony. Działa dla 200 000 promieni naraz, dlatego nie ma tu pętli po pikselach:</p>
+      <pre class="d95-screen" tabindex="0" role="group" aria-label="Równanie">def nearest(o, d):
+    best = np.full(len(d), np.inf)
+    for c, r in BALLS:
+        oc = o - c
+        b = (oc * d).sum(-1)
+        h = b * b - ((oc * oc).sum(-1) - r * r)
+        t = -b - np.sqrt(np.maximum(h, 0))
+        hit = (h &gt; 0) &amp; (t &gt; 1e-3) &amp; (t &lt; best)
+        best[hit] = t[hit]
+    return best</pre>
+    </div>
+  </section>
+
   <section class="d95-window" id="numbers">
     <h2><img src="../icons/chart-16.png" alt="">Liczby</h2>
     <div class="d95-body d95-read">
@@ -88,7 +88,7 @@
         <thead><tr><th>Co</th><th>Ile</th></tr></thead>
         <tbody>
           <tr><td>Obraz</td><td>960 x 540 pikseli</td></tr>
-          <tr><td>Promienie z kamery</td><td>4 na każdy piksel, 2 miliony na klatkę</td></tr>
+          <tr><td>Promienie z kamery</td><td>jeden na piksel, dziewięć tam, gdzie jest krawędź</td></tr>
           <tr><td>Kolejne odbicia</td><td>najwyżej 3</td></tr>
           <tr><td>Film</td><td>192 klatki, 24 na sekundę</td></tr>
           <tr><td>Kule</td><td>6</td></tr>
@@ -111,7 +111,7 @@
     </div>
   </section>
 
-  <section class="d95-window d95-wide" id="end">
+  <section class="d95-window" id="end">
     <h2><img src="../icons/window-16.png" alt="">To wszystko</h2>
     <div class="d95-body d95-read">
       <p>Weź tę stronę, wstaw własne sekcje i zostaw resztę.</p>
@@ -126,8 +126,8 @@
     <a href="#top"><img src="../icons/photos-16.png" alt=""><span>Chromowane kule</span></a>
     <a href="#film"><img src="../icons/player-16.png" alt=""><span>Film</span></a>
     <a href="#how"><img src="../icons/lamp-16.png" alt=""><span>Droga promienia</span></a>
-    <a href="#code"><img src="../icons/term-16.png" alt=""><span>Równanie</span></a>
     <a href="#photos"><img src="../icons/photos-16.png" alt=""><span>Zdjęcia</span></a>
+    <a href="#code"><img src="../icons/term-16.png" alt=""><span>Równanie</span></a>
     <a href="#numbers"><img src="../icons/chart-16.png" alt=""><span>Liczby</span></a>
     <a href="#files"><img src="../icons/folder-16.png" alt=""><span>Pliki</span></a>
   </div>

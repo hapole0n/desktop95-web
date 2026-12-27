@@ -3,11 +3,9 @@
 .demo-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; margin-bottom: 12px; }
 .demo-pair > .demo-live { min-width: 0; }
 .demo-pair > .demo-live > :last-child { margin-bottom: 0; }
-.demo-side { position: relative; min-width: 0; display: flex; }
 .d95 .demo-code { flex: 1; margin: 0 0 8px; max-height: 330px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
-.d95 .demo-side .demo-code { margin: 0; padding-bottom: 34px; }
-.demo-side button { position: absolute; right: 22px; bottom: 6px; }
-.demo-title { margin: 0 0 6px; }
+.d95 .demo-pair > .demo-code { margin: 0; }
+.demo-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
 .demo-code b { font-weight: 400; color: var(--d95-link); }
 .demo-schemes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
 .d95 .demo-schemes button { display: block; min-width: 0; padding: 4px; text-align: center; }

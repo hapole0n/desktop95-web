@@ -7,7 +7,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 /** Takes the common spaces away from the beginning of the lines. */
 const tidy = (html) => {
   const lines = html.replace(/^\s*\n|\s+$/g, "").split("\n"), edge = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
-  return lines.map((l) => l.slice(edge)).join("\n");
+  return lines.map((l) => l.slice(edge)).join("\n").replaceAll('=""', "");
 };
 const paint = (code) => { // tags in colour, everything as text and never as HTML
   const out = document.createDocumentFragment();
@@ -16,10 +16,10 @@ const paint = (code) => { // tags in colour, everything as text and never as HTM
 };
 
 for (const box of document.querySelectorAll("[data-sample]")) {
-  const html = tidy(box.innerHTML), live = document.createElement("div"), side = document.createElement("div"), code = document.createElement("pre"), copy = document.createElement("button"), pair = document.createElement("div"), name = document.createElement("p");
-  live.className = "demo-live"; side.className = "demo-side"; pair.className = "demo-pair"; name.className = "demo-title"; code.className = "d95-paper demo-code";
+  const html = tidy(box.innerHTML), live = document.createElement("div"), code = document.createElement("pre"), copy = document.createElement("button"), pair = document.createElement("div"), name = document.createElement("p");
+  live.className = "demo-live"; pair.className = "demo-pair"; name.className = "demo-title"; code.className = "d95-paper demo-code";
   live.append(...box.childNodes);
-  name.textContent = box.dataset.sample;
+  name.append(box.dataset.sample, copy);
   code.append(paint(html));
   code.tabIndex = 0;
   code.setAttribute("role", "group");
@@ -28,8 +28,7 @@ for (const box of document.querySelectorAll("[data-sample]")) {
   copy.textContent = "Copy";
   copy.setAttribute("aria-label", `Copy the code: ${box.dataset.sample}`);
   copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(html); copy.textContent = "Copied"; } catch { getSelection().selectAllChildren(code); copy.textContent = "Selected"; } setTimeout(() => { copy.textContent = "Copy"; }, 1500); });
-  side.append(code, copy);
-  pair.append(live, side);
+  pair.append(live, code);
   box.append(name, pair);
 }
 

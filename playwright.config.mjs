@@ -1,0 +1,16 @@
+import { defineConfig } from "@playwright/test";
+
+// One worker: the tests move windows and look at the focus, and the golden pictures want a quiet computer.
+export default defineConfig({
+  testDir: "tests",
+  testMatch: "*.spec.mjs",
+  globalSetup: "./tests/server.mjs",
+  workers: 1,
+  timeout: 20_000,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  reporter: [["list"]],
+  snapshotPathTemplate: "tests/golden/{arg}{ext}",
+  expect: { timeout: 4_000, toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.15, animations: "disabled", caret: "hide" } },
+  use: { viewport: { width: 1280, height: 720 }, locale: "en-US", timezoneId: "Europe/Warsaw", launchOptions: { executablePath: process.env.CHROME || undefined } },
+});

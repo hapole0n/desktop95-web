@@ -52,7 +52,7 @@ test.describe("menu bar", () => {
 
   test("a disabled item can be read and does nothing", async ({ page }) => {
     await page.getByRole("menuitem", { name: "File" }).click();
-    await page.getByRole("menuitem", { name: "Print" }).click();
+    await page.getByRole("menuitem", { name: "Print" }).click({ force: true });
     expect(await page.evaluate(() => window.got)).toEqual([]);
     await expect(page.getByRole("menuitem", { name: "Print" })).toHaveAttribute("aria-disabled", "true");
     await expect(page.getByRole("menuitem", { name: "Print" })).toBeVisible();
@@ -165,7 +165,7 @@ test("dialog: keeps the focus, answers, Escape gives null", async ({ page }) => 
   for (let i = 0; i < 6; i++) { await page.keyboard.press("Tab"); seen.add(await page.evaluate(() => (document.activeElement.closest("dialog") ? "dialog" : document.activeElement.tagName))); }
   expect([...seen].filter((s) => !["dialog", "BODY"].includes(s))).toEqual([]); // the browser itself is between the last and the first
   await dialog.getByRole("button", { name: "No" }).click();
-  expect(await page.evaluate(() => window.answer)).toBe("No");
+  await expect.poll(() => page.evaluate(() => window.answer)).toBe("No");
   await expect(page.locator("#ask")).toBeFocused();
   await page.locator("#ask").press("Enter");
   await page.keyboard.press("Escape");

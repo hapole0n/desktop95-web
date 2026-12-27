@@ -181,10 +181,18 @@ class Menu {
 function popup(ul, opener) {
   const hide = (back) => { if (ul.hidden) return; ul.hidden = true; opener().setAttribute("aria-expanded", "false"); if (back) opener().focus({ preventScroll: true }); };
   const menu = new Menu(ul, hide);
-  document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target) && !opener()?.contains(e.target)) hide(false); });
+  let was = false; // open when the pointer went down on the button: the focus leaves the menu then, and closes it before the click comes
+  document.addEventListener("pointerdown", (e) => { was = !ul.hidden && !!opener()?.contains(e.target); if (!was && !ul.contains(e.target)) hide(false); });
   ul.classList.add("d95-menu");
   ul.hidden = true;
-  return () => { if (!ul.hidden) { menu.shut(); return; } ul.hidden = false; opener().setAttribute("aria-expanded", "true"); itemsOf(ul)[0]?.focus({ preventScroll: true }); };
+  return () => {
+    const close = was || !ul.hidden;
+    was = false;
+    if (close) { menu.shut(); return; }
+    ul.hidden = false;
+    opener().setAttribute("aria-expanded", "true");
+    itemsOf(ul)[0]?.focus({ preventScroll: true });
+  };
 }
 
 /** The start button and the clock. */
@@ -367,7 +375,10 @@ class Win extends Frame {
 
   /** place({ x, y, w, h }) moves and resizes, what is left out stays. */
   place(step) { this.box = this.fit(step); this.draw(this.node, this.box); }
-  draw(node, { x, y, w, h }) { for (const [k, v] of Object.entries({ left: x, top: y, width: w, height: h })) node.style[k] = v === undefined ? "" : `${v}px`; }
+  draw(node, { x, y, w, h }) {
+    for (const [k, v] of Object.entries({ left: x, top: y, width: w, height: h })) node.style[k] = v === undefined ? "" : `${v}px`;
+    node.style.maxWidth = w === undefined ? "" : "100%"; // 460 pixels are the limit only for a window without a width of its own
+  }
 
   /** step(size at the beginning, dx, dy) gives the change. With data-drag="outline" only a frame moves until the button is released, as in 1995. */
   drag(handle, step) {
@@ -429,11 +440,11 @@ class Win extends Frame {
     node.addEventListener("focusout", leave);
   }
 
-  /** calm: the window comes without taking the focus. */
-  open({ calm: quiet = false } = {}) {
+  /** calm: the window comes without taking the focus. from: what opened it, the focus returns there. */
+  open({ calm: quiet = false, from = document.activeElement } = {}) {
     const { home, node } = this, was = this.state;
     if (this.dialog) { if (!node.open) node.showModal(); return this; }
-    if (!quiet && !node.contains(document.activeElement)) this.from = document.activeElement;
+    if (!quiet && !node.contains(from)) this.from = from;
     node.hidden = false;
     this.state = "open";
     if (was === "closed") {
@@ -607,7 +618,7 @@ class Desk {
     const a = e.target.closest("a[href^='#']"), v = a && !e.defaultPrevented && this.find(decodeURIComponent(a.getAttribute("href").slice(1)));
     if (!v) return;
     e.preventDefault();
-    v.open();
+    v.open({ from: a });
   }
 
   /** Arrow keys and letters walk over the shortcuts. */
@@ -706,6 +717,7 @@ class Page {
     Object.assign(this, { root, active: null, near: new Set() });
     if (!root.closest(".d95")) root.classList.add("d95");
     this.wins = [...root.querySelectorAll(".d95-window:not(dialog)")].map((n) => new Part(this, n));
+    for (const n of root.querySelectorAll("dialog.d95-window")) new Win(alone(root), n);
     this.voice = make("div", { class: "d95-say", role: "status" });
     this.nav();
     root.append(this.voice);
@@ -721,7 +733,10 @@ class Page {
     root.append(end);
     new IntersectionObserver(([e]) => { if (e.isIntersecting && scrollY > 0 && !this.pinned) this.activate(this.wins.at(-1)); }).observe(end);
     for (const t of ["pointerdown", "focusin"]) root.addEventListener(t, (e) => { const v = this.wins.find((o) => o.node.contains(e.target)); if (v && v !== this.active) this.activate(v); });
-    root.addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"), v = a && this.holder(decodeURIComponent(a.getAttribute("href").slice(1))); if (v) this.reveal(v); });
+    root.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href^='#']"), id = a && decodeURIComponent(a.getAttribute("href").slice(1)), box = id && document.getElementById(id), v = this.holder(id);
+      if (box?.tagName === "DIALOG") { e.preventDefault(); box.showModal(); } else if (v) this.reveal(v);
+    });
     root.addEventListener("keydown", (e) => { const v = this.wins.find((o) => o.max); if (e.key === "Escape" && v && !e.defaultPrevented && !root.querySelector("dialog[open]")) { v.maximize(false); v.buttons.maximize?.focus(); } });
     root.dataset.ready = "";
     this.activate(this.holder(address()) || this.wins[0]);
@@ -787,7 +802,7 @@ function dialog({ title = document.title, text = "", icon = "info", buttons } = 
     node.showModal();
   });
 }
-/** A dialog on a page without a desktop needs only this much of one. */
+/** What a dialog needs of a desktop when there is none. */
 const alone = (root) => ({ root, save() {}, get scale() { return root.getBoundingClientRect().width / root.offsetWidth || 1; } });
 
 /* ---------- films and photos ---------- */
@@ -804,12 +819,13 @@ function player(box) {
   track.addEventListener("change", () => { held = false; });
   for (const t of ["timeupdate", "loadedmetadata", "seeked", "emptied"]) v.addEventListener(t, show);
   for (const t of ["play", "pause"]) v.addEventListener(t, () => change(run, v.paused ? "play" : "pause"));
-  v.addEventListener("click", () => run.click());
+  v.addEventListener("click", () => { if (!v.controls) run.click(); });
   const loud = v.hasAttribute("data-silent") ? null : button(box, "sound", () => { v.muted = !v.muted; }, { "aria-pressed": String(!v.muted) });
   if (loud) v.addEventListener("volumechange", () => { loud.setAttribute("aria-pressed", String(!v.muted)); loud.replaceChildren(sign(v.muted ? "mute" : "sound")); });
   if (loud && v.muted) loud.replaceChildren(sign("mute"));
-  const full = v.requestFullscreen && button(box, "full", () => { v.controls = true; v.requestFullscreen(); });
+  const large = v.requestFullscreen || v.webkitEnterFullscreen, full = large && button(box, "full", () => { v.controls = true; large.call(v); }); // the second one is for the iPhone
   document.addEventListener("fullscreenchange", () => { v.controls = document.fullscreenElement === v; });
+  v.addEventListener("webkitendfullscreen", () => { v.controls = false; });
   v.controls = false;
   v.after(make("div", { class: "d95-play", role: "group", "aria-label": v.getAttribute("aria-label") }, run, button(box, "stop", () => { v.currentTime = 0; }), track, clock, loud, full));
   show();

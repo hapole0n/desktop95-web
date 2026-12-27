@@ -90,7 +90,7 @@ for (const width of [320, 390, 640, 820, 1024, 1280, 1920]) {
       await page.goto(`/examples/${file}`);
       await page.waitForSelector("[data-ready]");
       const { wide, cut } = await page.evaluate(() => ({
-        wide: document.documentElement.scrollWidth - innerWidth,
+        wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         cut: [...document.querySelectorAll("h1, h2, p, td, th, figcaption, .d95-button, .d95-tray *")].filter((n) => n.checkVisibility() && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline").map((n) => n.textContent.trim().slice(0, 40)),
       }));
       expect({ file, wide, cut }).toEqual({ file, wide: 0, cut: [] });
@@ -101,7 +101,7 @@ for (const width of [320, 390, 640, 820, 1024, 1280, 1920]) {
 test("English and Polish: the tray says which language it is and leads to the other one", async ({ page }) => {
   await page.goto("/examples/page.html");
   await expect(page.getByRole("link", { name: "English" })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("link", { name: "Polski" }).click();
+  await page.getByRole("link", { name: "polski" }).click();
   await expect(page).toHaveTitle("Chromowane kule, strona z okien");
   await expect(page.getByRole("button", { name: "Minimalizuj Film" })).toBeVisible();
   const shape = () => page.evaluate(() => [...document.querySelectorAll("main *")].map((n) => n.tagName + (n.id && !/\d$/.test(n.id) ? `#${n.id}` : "")).join(" "));

@@ -192,7 +192,7 @@ async function open(browser, base, file, [width, height], more = {}) {
 
 async function shoot(name, folder) {
   mkdirSync(folder, { recursive: true });
-  const film = FILMS[name], server = await serve(), browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  const film = FILMS[name], server = await serve(), browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, ignoreDefaultArgs: ["--hide-scrollbars"] });
   try {
     const { page } = await open(browser, server.url, film.file, film.size);
     page.on("pageerror", (e) => { console.error(e.message); process.exitCode = 1; });
@@ -216,7 +216,7 @@ function encode(name, folder, { crf = 34, slow = 4, quality = 62 } = {}) {
 }
 
 async function stills() {
-  const server = await serve(), browser = await chromium.launch({ executablePath: process.env.CHROME || undefined }), tmp = join(ASSETS, "tmp.png");
+  const server = await serve(), browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, ignoreDefaultArgs: ["--hide-scrollbars"] }), tmp = join(ASSETS, "tmp.png");
   const save = (name, ...a) => { run("cwebp", "-quiet", ...a, tmp, "-o", join(ASSETS, `${name}.webp`)); rmSync(tmp); };
   try {
     { // every group of parts, each as its own window

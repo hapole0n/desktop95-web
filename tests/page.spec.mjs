@@ -56,6 +56,8 @@ test("maximize fills the screen, the rest cannot be reached, Escape brings it ba
   await page.getByRole("button", { name: "Maximize beta" }).click();
   expect(await box(page.locator("#beta"))).toEqual({ x: 0, y: 0, width: 1280, height: 720 - 28 });
   expect(await page.locator("#alpha").evaluate((n) => n.inert)).toBe(true);
+  await page.waitForTimeout(200); // the page behind is shorter now, that must not change the active window
+  await expect(page.locator(".d95-window.is-active")).toHaveAttribute("id", "beta");
   await page.mouse.wheel(0, 500);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await page.keyboard.press("Escape");

@@ -7,7 +7,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 /** Takes the common spaces away from the beginning of the lines. */
 const tidy = (html) => {
   const lines = html.replace(/^\s*\n|\s+$/g, "").split("\n"), edge = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
-  return lines.map((l) => l.slice(edge)).join("\n").replaceAll('=""', "");
+  return lines.map((l) => l.slice(edge)).join("\n").replace(/(?<! alt)=""/g, "");
 };
 const paint = (code) => { // tags in colour, everything as text and never as HTML
   const out = document.createDocumentFragment();

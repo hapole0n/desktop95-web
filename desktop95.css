@@ -79,6 +79,7 @@
 .d95 :focus-visible { outline: 1px dotted currentColor; outline-offset: -4px; }
 .d95 a:where(:not(.d95-button)) { color: var(--d95-link); }
 .d95 a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.d95 .d95-window:focus-visible { outline: none; } /* the title says which window it is */
 .d95 :is(h1, h2, h3) { margin: 0 0 6px; font: 700 12px/15px var(--d95-font); }
 .d95 h1 { font: 700 22px/26px var(--d95-head); }
 .d95 p { margin: 0 0 8px; }
@@ -319,9 +320,9 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95 .d95-tasks > :is([aria-pressed="true"], [aria-current], :active) { font-weight: 700; background: var(--d95-dither); box-shadow: var(--d95-pressed); padding: 3px 4px 2px 6px; }
 .d95 .d95-tasks > :focus-visible { outline: 1px dotted currentColor; outline-offset: -4px; }
 .d95-tray { flex: none; display: flex; align-items: center; gap: 8px; height: var(--d95-task); margin-left: auto; padding: 0 8px; box-shadow: var(--d95-thin); }
-.d95 .d95-tray a { color: var(--d95-ink); text-decoration: none; padding: 2px 3px; }
+.d95 .d95-tray a { display: inline-block; padding: 0 3px 1px; color: var(--d95-ink); text-decoration: none; }
 .d95 .d95-tray a:hover { text-decoration: underline; }
-.d95 .d95-tray a[aria-current] { font-weight: 700; }
+.d95 .d95-tray a[aria-current] { background: var(--d95-mark); color: var(--d95-mark-ink); } /* the language, white in a dark blue square */
 
 /* ---------- 11. Tabs, lists, tables, trees, tooltips ---------- */
 .d95 .d95-tabs > [role="tablist"] { position: relative; z-index: 1; display: flex; margin-bottom: -2px; padding-left: 2px; overflow: auto hidden; scrollbar-width: none; }

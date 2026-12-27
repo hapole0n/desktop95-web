@@ -727,7 +727,7 @@ class Page {
     // The active window is the one that crosses a line in the upper third of the screen.
     const seen = new IntersectionObserver((all) => {
       for (const e of all) this.near[e.isIntersecting ? "add" : "delete"](e.target);
-      if (this.pinned || this.wins.some((v) => v.max) || this.near.has(this.active?.node)) return;
+      if (this.held || this.near.has(this.active?.node)) return;
       const v = scrollY < 4 ? this.wins[0] : this.wins.find((o) => this.near.has(o.node)); // at the top it is the first one, however short
       if (v) this.activate(v);
     }, { rootMargin: "-33% 0px -66% 0px" });
@@ -735,7 +735,7 @@ class Page {
     // At the very end of the page the last window is the active one, however short it is.
     const end = make("div", { style: "height: 1px", "aria-hidden": "true" });
     root.append(end);
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && scrollY > 0 && !this.pinned) this.activate(this.wins.at(-1)); }).observe(end);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && scrollY > 0 && !this.held) this.activate(this.wins.at(-1)); }).observe(end);
     for (const t of ["pointerdown", "focusin"]) root.addEventListener(t, (e) => { const v = this.wins.find((o) => o.node.contains(e.target)); if (v && v !== this.active) this.activate(v); });
     root.addEventListener("click", (e) => {
       const a = e.target.closest("a[href^='#']"), id = a && decodeURIComponent(a.getAttribute("href").slice(1)), box = id && document.getElementById(id), v = this.holder(id);
@@ -756,6 +756,9 @@ class Page {
     if (!this.bar.querySelector(":scope > .d95-start")) this.bar.prepend(make("ul", { class: "d95-start", "data-side": document.title.split(/[,:|-]/)[0].trim() }, [...tasks.children].map((a) => make("li", {}, make("a", { href: a.getAttribute("href") }, a.querySelector("img")?.cloneNode(), a.textContent.trim())))));
     taskbar(this.bar);
   }
+
+  /** While the browser jumps, and while a window fills the screen, scrolling does not change the active window. */
+  get held() { return this.pinned || this.wins.some((v) => v.max); }
 
   find(what) { return this.wins.find((v) => v.id === what || v.node === what); }
   holder(id) { const n = id && document.getElementById(id); return n && this.wins.find((v) => v.node.contains(n)); }

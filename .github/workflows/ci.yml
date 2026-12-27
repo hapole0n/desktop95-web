@@ -21,6 +21,13 @@ jobs:
           node tools/contrast.mjs
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npx playwright test
+      - name: A short test in Firefox, when the runner has it
+        run: |
+          if command -v firefox && [ -x "$GECKOWEBDRIVER/geckodriver" ]; then
+            GECKODRIVER="$GECKOWEBDRIVER/geckodriver" node tests/firefox.mjs
+          else
+            echo "::notice::no Firefox on this runner, the test was skipped"
+          fi
       - name: Pictures of what differs
         if: failure()
         uses: actions/upload-artifact@v7

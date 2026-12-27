@@ -725,7 +725,9 @@ class Page {
     // The active window is the one that crosses a line in the upper third of the screen.
     const seen = new IntersectionObserver((all) => {
       for (const e of all) this.near[e.isIntersecting ? "add" : "delete"](e.target);
-      if (!this.pinned && !this.wins.some((v) => v.max) && !this.near.has(this.active?.node)) { const v = this.wins.find((o) => this.near.has(o.node)); if (v) this.activate(v); }
+      if (this.pinned || this.wins.some((v) => v.max) || this.near.has(this.active?.node)) return;
+      const v = scrollY < 4 ? this.wins[0] : this.wins.find((o) => this.near.has(o.node)); // at the top it is the first one, however short
+      if (v) this.activate(v);
     }, { rootMargin: "-33% 0px -66% 0px" });
     for (const v of this.wins) seen.observe(v.node);
     // At the very end of the page the last window is the active one, however short it is.

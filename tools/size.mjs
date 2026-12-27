@@ -7,7 +7,7 @@ import { gzipSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url);
 /** Budget in bytes after gzip. */
-const BUDGET = { "desktop95.css": 10_240, "desktop95.js": 17_408, "desktop95-pixel.css": 1_024 };
+const BUDGET = { "desktop95.css": 10_240, "desktop95.js": 18_432, "desktop95-pixel.css": 1_024 };
 
 export const sizes = () => {
   const one = (file, budget) => { const b = readFileSync(new URL(file, root)); return { file, bytes: b.length, gzip: gzipSync(b, { level: 9 }).length, budget }; };

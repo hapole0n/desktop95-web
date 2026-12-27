@@ -12,7 +12,7 @@
 [![Bez zależności](https://img.shields.io/badge/zale%C5%BCno%C5%9Bci-0-008080)](package.json)
 
 desktop95-web robi ze zwykłego HTML-a pulpit z 1995 roku: okna, które można przesuwać, pasek zadań, menu, pola, filmy i zdjęcia.
-Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają 9 KB i 17 KB. Nie potrzebuje frameworka ani kompilacji.
+Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają 10 KB i 17 KB. Nie potrzebuje frameworka ani kompilacji.
 Film powyżej pokazuje stronę demonstracyjną z tego repozytorium, [index.html](index.html).
 
 ## Okno w minutę
@@ -127,7 +127,7 @@ szarym, dlatego tutaj jest biały na ciemniejszym tle. Tabelę liczy w przegląd
 | ![Długa strona przy szerokości 390 pikseli](docs/assets/phone-page.webp) | ![Jej menu Start ze wszystkimi sekcjami](docs/assets/phone-start.webp) | ![Okno z przyciskami i polami](docs/assets/phone-controls.webp) |
 
 Jeden piksel z 1995 roku musi zająć całkowitą liczbę prawdziwych pikseli, inaczej linie i ikony są nierówne. Dlatego arkusz stylów powiększa stronę
-1,33 raza na ekranie z trzema prawdziwymi pikselami na piksel CSS, 1,5 raza na ekranie z dwoma i od 1,45 do 1,52 raza na ekranach pośrednich.
+1,33 raza na ekranie z trzema prawdziwymi pikselami na piksel CSS, 1,5 raza na ekranie z dwoma i od 1,43 do 1,52 raza tam, gdzie ten stosunek nie jest liczbą całkowitą.
 Wszystko, czego można dotknąć, ma co najmniej 24 piksele wysokości i szerokości, co mierzy osobny test.
 
 ## Jak dokładny jest ten wygląd
@@ -168,7 +168,8 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # limit rozmiaru, potem 100 testów w Chromium
+npm test                      # limit rozmiaru, potem 102 testów w Chromium
+node tests/firefox.mjs        # krótki test w Firefoksie, potrzebuje programu geckodriver
 node tools/serve.mjs          # wypisuje adres dema, podwójne kliknięcie index.html też działa
 ```
 
@@ -179,14 +180,14 @@ taki sam film jak szybki.
 desktop95.css          wygląd              desktop95-pixel.css, fonts/   pikselowe litery, opcjonalnie
 desktop95.js           działanie           desktop95.mjs                 to samo dla import
 hello.html             pierwsze okno       index.html, demo/             każda część z kodem
-examples/              portfolio, strona   icons/                        31 ikon, 32 x 32 i 16 x 16
+examples/              portfolio, strona   icons/                        30 ikon, 32 x 32 i 16 x 16
 tests/                 Playwright, axe     tools/                        rozmiar, kontrast, filmy, czcionki
 docs/reference.md      wszystkie klasy, atrybuty i zdarzenia
 ```
 
 ## Ograniczenia
 
-- Testowane w Chromium. Safari nie było testowane wcale i nikt jeszcze nie słuchał tych stron prawdziwym czytnikiem ekranu: testy czytają drzewo dostępności i uruchamiają reguły axe.
+- Testowane w Chromium, w Firefoksie 162 tylko [krótkim testem](tests/firefox.mjs). Safari nie było testowane wcale i nikt jeszcze nie słuchał tych stron prawdziwym czytnikiem ekranu: testy czytają drzewo dostępności i uruchamiają reguły axe.
 - Arkusz stylów wymaga przeglądarek od 2024 roku, z powodu `zoom` i `:has()`.
 - Pod myszą przyciski w pasku tytułu mają 16 x 14 pikseli, jak w 1995 roku. WCAG 2.2 chce 24. Na ekranie dotykowym same się powiększają, a `data-size="large"` powiększa je wszystkim.
 - W Firefoksie paski przewijania mają właściwe kolory, ale nie mają strzałek, bo ta przeglądarka zna dla nich tylko dwa kolory.

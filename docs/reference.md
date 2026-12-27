@@ -10,7 +10,7 @@ Every class, attribute, event and variable. For the first steps see the [README]
 | `desktop95.js` | for everything that moves. A classic script, put `defer` on it |
 | `desktop95.mjs` | instead of the script tag, for `import` |
 | `desktop95-pixel.css`, `fonts/` | only for pixel letters, after `desktop95.css` |
-| `icons/` | 31 icons, `name.png` with 32 x 32 pixels, `name-16.png` with 16 x 16. Any other pictures work too |
+| `icons/` | 30 icons, `name.png` with 32 x 32 pixels, `name-16.png` with 16 x 16. Any other pictures work too |
 
 `class="d95"` on `<html>` gives the look to the whole page, scroll bars included. On another element it gives the look only to what is inside.
 

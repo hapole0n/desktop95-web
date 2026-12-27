@@ -12,7 +12,7 @@
 [![No dependencies](https://img.shields.io/badge/dependencies-0-008080)](package.json)
 
 desktop95-web turns plain HTML into a desktop from 1995: windows that move, a taskbar, menus, fields, films and photos.
-It is **one CSS file and one JavaScript file**, 9 KB and 17 KB packed, without a framework and without a build.
+It is **one CSS file and one JavaScript file**, 10 KB and 17 KB packed, without a framework and without a build.
 The film above is the demo page of this repository, [index.html](index.html).
 
 ## A window in one minute
@@ -128,7 +128,7 @@ grey, so here it is white on a darker grey. [demo/accessibility.html](demo/acces
 | ![The long page at 390 pixels](docs/assets/phone-page.webp) | ![Its start menu with all sections](docs/assets/phone-start.webp) | ![A window of the demo with buttons and fields](docs/assets/phone-controls.webp) |
 
 One pixel of 1995 has to cover a whole number of real pixels, or lines and icons get uneven. So the style sheet enlarges by 1.33 on a
-screen with three real pixels for a CSS pixel, by 1.5 on a screen with two, and by 1.45 to 1.52 on the uneven screens between them.
+screen with three real pixels for a CSS pixel, by 1.5 on a screen with two, and by 1.43 to 1.52 where the ratio is not a whole number.
 Everything that can be touched is at least 24 pixels high and wide, a test measures it.
 
 ## How exact it is
@@ -170,7 +170,8 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # size budget, then 100 tests in Chromium
+npm test                      # size budget, then 102 tests in Chromium
+node tests/firefox.mjs        # a short test in Firefox, needs geckodriver
 node tools/serve.mjs          # prints the address of the demo, a double click on index.html works too
 ```
 
@@ -181,14 +182,14 @@ so a slow computer gives the same film as a fast one.
 desktop95.css          the look            desktop95-pixel.css, fonts/   pixel letters, optional
 desktop95.js           the behaviour       desktop95.mjs                 the same for import
 hello.html             the first window    index.html, demo/             every part with its code
-examples/              portfolio, page     icons/                        31 icons, 32 x 32 and 16 x 16
+examples/              portfolio, page     icons/                        30 icons, 32 x 32 and 16 x 16
 tests/                 Playwright, axe     tools/                        size, contrast, films, fonts
 docs/reference.md      every class, attribute and event
 ```
 
 ## Limitations
 
-- Tested in Chromium. Safari was not tested at all, and nobody has listened to the pages with a real screen reader yet: the tests read the accessibility tree and run the axe rules.
+- Tested in Chromium, in Firefox 162 only with a [short test](tests/firefox.mjs). Safari was not tested at all, and nobody has listened to the pages with a real screen reader yet: the tests read the accessibility tree and run the axe rules.
 - The style sheet needs browsers from 2024 on, because of `zoom` and `:has()`.
 - With a mouse the buttons in the title bar are 16 x 14 pixels, as in 1995. WCAG 2.2 asks for 24. For fingers they are larger by themselves, `data-size="large"` makes them larger for everybody.
 - In Firefox scroll bars have the right colours but not the arrows, it knows only two colours for them.

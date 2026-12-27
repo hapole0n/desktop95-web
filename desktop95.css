@@ -382,7 +382,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95 .d95-play button + button { margin-left: -4px; }
 .d95 .d95-play input { flex: 1; min-width: 40px; }
 .d95 .d95-play output { padding: 3px 6px 4px; background: #000; color: #2ee66e; box-shadow: var(--d95-thin); font: 12px/15px var(--d95-mono); white-space: nowrap; }
-.d95 .d95-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.d95 .d95-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .d95 .d95-photos a { display: block; padding: 2px; background: #000; box-shadow: var(--d95-sunken); line-height: 0; }
 .d95 .d95-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .d95 .d95-photos a:focus-visible { outline: 2px solid var(--d95-ink); outline-offset: 1px; }

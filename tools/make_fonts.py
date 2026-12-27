@@ -68,15 +68,20 @@ def build(source: Path, family: str, style: str, file: str, size: int) -> None:
         if code > 0x7F and bytes(mask) == unknown:
             continue
         w, h = mask.size
-        name = names[code] = f"u{code:04X}"
+        name, wide = f"u{code:04X}", round(font.getlength(chr(code)))
+        # FreeType rounds some letters to one side, "w" and "j" by a whole pixel: "partswith". The free space is shared evenly again.
+        spare = wide - w - 2 * left  # free pixels on the right minus those on the left
+        if abs(spare) >= 2:
+            left += int(spare / 2)
+        names[code] = name
         glyphs[name] = outline([[bool(mask.getpixel((x, y))) for x in range(w)] for y in range(h)], left, top)
-        metrics[name] = (round(font.getlength(chr(code))) * UNIT, 0)
+        metrics[name] = (wide * UNIT, 0)
     fb = FontBuilder(size * UNIT, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(names)
     fb.setupGlyf(glyphs)
     table = fb.font["glyf"]
-    fb.setupHorizontalMetrics({n: (wide, table[n].xMin if table[n].numberOfContours else 0) for n, (wide, _) in metrics.items()})
+    fb.setupHorizontalMetrics({n: (step, table[n].xMin if table[n].numberOfContours else 0) for n, (step, _) in metrics.items()})
     up, down = font.getmetrics()
     fb.setupHorizontalHeader(ascent=up * UNIT, descent=-down * UNIT)
     short = f"{family}-{style}{size}".replace(" ", "")

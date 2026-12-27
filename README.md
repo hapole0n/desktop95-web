@@ -12,7 +12,7 @@
 [![No dependencies](https://img.shields.io/badge/dependencies-0-008080)](package.json)
 
 desktop95-web turns plain HTML into a desktop from 1995: windows that move, a taskbar, menus, fields, films and photos.
-It is **one CSS file and one JavaScript file**, @CSS_KB@ KB and @JS_KB@ KB packed, without a framework and without a build.
+It is **one CSS file and one JavaScript file**, 9 KB and 17 KB packed, without a framework and without a build.
 The film above is the demo page of this repository, [index.html](index.html).
 
 ## A window in one minute
@@ -27,7 +27,26 @@ done
 Open `hello.html` with a double click, a server is not needed. This is the whole page:
 
 ```html
-@HELLO@```
+<!doctype html>
+<html lang="en" class="d95">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>My desktop</title>
+  <link rel="stylesheet" href="desktop95.css">
+  <script defer src="desktop95.js"></script>
+</head>
+<body class="d95-desktop">
+  <ul class="d95-icons">
+    <li><a href="#hello">hello.txt</a></li>
+  </ul>
+  <section class="d95-window" id="hello">
+    <h1>hello.txt</h1>
+    <p>This window moves, resizes, minimizes and closes.</p>
+  </section>
+</body>
+</html>
+```
 
 The first heading of a section is the title of the window, `href="#hello"` opens it. The [test](tests/first-window.spec.mjs) of this
 promise copies the three files into an empty folder, opens the page without a server, drags the window, closes it and opens it again.
@@ -78,8 +97,8 @@ Desktop95.open({ id: "log", title: "log.txt", body: "made by a script", x: 200, 
 document.addEventListener("d95:close", (e) => { if (notSaved) e.preventDefault(); });
 ```
 
-With a bundler: `npm install github:hapole0n/desktop95-web`, then `import { open, dialog } from "desktop95-web"` and
-`import "desktop95-web/desktop95.css"`.
+All classes, attributes, events and variables are in [docs/reference.md](docs/reference.md). With a bundler: `npm install github:hapole0n/desktop95-web`,
+then `import { open, dialog } from "desktop95-web"` and `import "desktop95-web/desktop95.css"`.
 
 ## Without a mouse
 
@@ -99,7 +118,7 @@ A window is a region with a name, its buttons say "Close hello.txt", closing is 
 that opened the window. What lies behind a full window cannot be reached with Tab. For people who point but cannot drag, Move in
 the menu of the window follows the pointer until the next click.
 
-The lowest contrast of a text is @LOW@ to 1 (@LOW_WHERE@), 4.5 is needed. The inactive title was 2.2 to 1 in 1995, light grey on
+The lowest contrast of a text is 4.59 to 1 (links in a window, scheme forest), 4.5 is needed. The inactive title was 2.2 to 1 in 1995, light grey on
 grey, so here it is white on a darker grey. [demo/accessibility.html](demo/accessibility.html) computes the table in your browser.
 
 ## On a phone
@@ -114,13 +133,12 @@ Everything that can be touched is at least 24 pixels high and wide, a test measu
 
 ## How exact it is
 
-<!-- in depth -->
 A raised edge has two lines of light and two of shadow. Windows and buttons look the same at first, but the two light lines stand in
 a different order: a window begins with light grey and then white, a button with white and then light grey. A push button that is
 pressed has no light at all, only a black and a grey line, while the small buttons in the title bar sink. The frame of a window that
 can be resized is 4 pixels, of a dialog 3. The check mark is a polygon with 28 corners on 7 x 7 pixels, a radio button is three
-discs that are cut out pixel by pixel. So the colours can change, there are no pictures in it. Only the arrows of the scroll bars and of the
-drop-down list are small SVG files inside the style sheet.
+discs that are cut out pixel by pixel. There are no pictures in it, so the colours can change. Only the button of a drop-down
+list is a small SVG inside the style sheet.
 
 What differs from 1995 on purpose: letters of 12 pixels, not 11, long texts of 15 or 16, no light grey titles, and a dark scheme.
 
@@ -129,21 +147,15 @@ fonts whose letters are made of squares, one square for one pixel. On Linux they
 instructions and tried to make it sharper by itself. The fonts now carry a program of 12 bytes that does nothing, and
 that is enough to be left alone. [tools/make_fonts.py](tools/make_fonts.py) makes them from the Liberation fonts, with all letters of Central Europe and Cyrillic.
 
-## Size and speed
-
-@SPEED@
-
-From the moment the HTML is there until every window can be used, median of 21 loads, @BROWSER@ on @CORES@ processor cores that were shared with
-other work. All numbers are in [results.json](results.json), `node tools/measure.mjs` measures again. CI fails when a file grows over its budget.
 
 ## What went wrong and what I changed
 
 | Mistake | How it showed | Now |
 |---|---|---|
-| the script was a module | a page opened with a double click stayed empty, browsers do not load modules from a folder | a classic script, `desktop95.mjs` is there for `import` |
+| the plan was an ES module | a page opened with a double click stays empty: browsers do not load modules from a folder | a classic script, and `desktop95.mjs` for `import` |
 | the start menu lay behind the window | only on a phone, where a window fills the screen | the windows have their own stack, a test opens the menu over a full window |
-| every message dimmed the desktop with a pattern of dots | the text of the windows behind it became unreadable | nothing is dimmed, as in 1995, a click beside the question makes its title blink |
-@MISTAKES@
+| a second click on Start opened the menu again | the focus leaves the menu before the click arrives, so the menu was already closed | the button remembers whether the menu was open when the pointer went down |
+| every question dimmed the desktop with a pattern of dots | the text of the windows behind it could not be read | nothing is dimmed, as in 1995, a click beside the question makes its title blink |
 
 ## Others
 
@@ -158,7 +170,7 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # size budget, then @TESTS@ tests in Chromium
+npm test                      # size budget, then 100 tests in Chromium
 node tools/serve.mjs          # prints the address of the demo, a double click on index.html works too
 ```
 
@@ -171,11 +183,15 @@ desktop95.js           the behaviour       desktop95.mjs                 the sam
 hello.html             the first window    index.html, demo/             every part with its code
 examples/              portfolio, page     icons/                        31 icons, 32 x 32 and 16 x 16
 tests/                 Playwright, axe     tools/                        size, contrast, films, fonts
+docs/reference.md      every class, attribute and event
 ```
 
 ## Limitations
 
-@LIMITS@
+- Tested in Chromium. Safari was not tested at all, and nobody has listened to the pages with a real screen reader yet: the tests read the accessibility tree and run the axe rules.
+- The style sheet needs browsers from 2024 on, because of `zoom` and `:has()`.
+- With a mouse the buttons in the title bar are 16 x 14 pixels, as in 1995. WCAG 2.2 asks for 24. For fingers they are larger by themselves, `data-size="large"` makes them larger for everybody.
+- In Firefox scroll bars have the right colours but not the arrows, it knows only two colours for them.
 
 Ideas for later: several choices in a list, resizing at the left and upper edge, a table that sorts, context menus.
 

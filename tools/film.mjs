@@ -47,7 +47,7 @@ class Stage {
       await this.page.clock.runFor(1000 / FPS);
       await this.page.evaluate((ms) => window.stage.step(ms), 1000 / FPS);
       const file = join(this.folder, `${String(this.n++).padStart(4, "0")}.png`);
-      if (!existsSync(file)) await this.page.screenshot({ path: file, caret: "initial" }); // after an interruption only the missing frames are taken
+      if (!existsSync(file)) await this.page.screenshot({ path: file }); // after an interruption only the missing frames are taken
     }
   }
 
@@ -130,16 +130,18 @@ const FILMS = {
       const { page } = s;
       const scroll = async (to, seconds) => { const from = await page.evaluate(() => scrollY), n = Math.round(seconds * FPS); for (let i = 1; i <= n; i++) { const t = i / n, y = from + (to - from) * t * t * (3 - 2 * t); await page.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y); await s.wait(); } };
       const top = (id) => page.evaluate((i) => Math.max(0, document.getElementById(i).getBoundingClientRect().top + scrollY - 12), id);
-      await page.addStyleTag({ content: "html { scroll-behavior: auto !important; scrollbar-width: none; }" });
+      const glide = async (id, seconds) => scroll(await top(id), seconds);
+      await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
+      await page.evaluate(() => document.addEventListener("click", (e) => { if (e.target.closest(".d95-taskbar a[href^='#']")) e.preventDefault(); }, true)); // the way there is drawn frame by frame
       await s.hand(560, 330);
       await s.wait(0.8);
-      await scroll(await top("film"), 1.1);
+      await glide("film", 1.1);
       await s.wait(1.2);
       await s.click("#film-maximize", undefined, 0.5);
       await s.wait(1.1);
       await s.click("#film-maximize", undefined, 0.2);
       await s.wait(0.3);
-      await scroll(await top("photos"), 0.8);
+      await glide("photos", 0.8);
       await s.click("#photos .d95-photos li:nth-child(3) a", undefined, 0.5);
       await s.wait(0.7);
       await s.click('dialog [data-do="next"]', undefined, 0.45);
@@ -150,10 +152,12 @@ const FILMS = {
       await s.wait(0.4);
       await s.click(".d95-go", undefined, 0.6);
       await s.wait(0.3);
-      await s.click(".d95-start li:nth-child(6) a", [0.5, 0.5], 0.4);
-      await s.wait(0.9);
+      await s.click('.d95-start a[href="#numbers"]', [0.5, 0.5], 0.4);
+      await glide("numbers", 0.8);
+      await s.wait(0.8);
       await s.click('.d95-tasks a[href="#top"]', undefined, 0.5);
-      await s.wait(0.4);
+      await glide("top", 1);
+      await s.wait(0.2);
     },
   },
   keyboard: {
@@ -161,20 +165,20 @@ const FILMS = {
     async play(s) {
       const { page } = s;
       await reset(page);
-      await place(page, { menus: { x: 190, y: 40, w: 400, h: 260 }, tabs: { x: 180, y: 60, w: 560 } });
-      await page.keyboard.press("Tab");
-      await s.wait(0.7);
-      for (const k of ["ArrowDown", "ArrowDown", "Enter"]) await s.press(k);
-      await s.wait(0.4);
-      for (const k of ["Tab", "Enter", "m", "Enter", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowDown", "Enter"]) await s.press(k, 0.34);
+      await place(page, { menus: { x: 172, y: 34, w: 390, h: 270 }, tabs: { x: 236, y: 118, w: 580 } });
+      await page.evaluate(() => { Desktop95.desks[0].find("tabs").open({ calm: true }); });
+      await s.wait(0.6);
+      const all = async (keys, seconds) => { for (const k of keys) await s.press(k, seconds); };
+      await all(["Tab", "ArrowDown", "ArrowDown", "Enter"], 0.42); // a shortcut opens a window
       await s.wait(0.3);
-      for (const k of ["Tab", "Tab", "Tab", "Tab", "Tab", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowDown", "Enter"]) await s.press(k, 0.36);
+      await all(["Tab", "Enter", "m", "Enter"], 0.42); // the menu of the window: Move
+      await all(["ArrowRight", "ArrowRight", "ArrowRight", "ArrowDown", "Enter"], 0.26);
+      await all(["Tab", "Tab", "Tab", "Tab", "Tab"], 0.22);
+      await all(["ArrowRight", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowDown", "Enter"], 0.42); // the menu bar: larger letters
       await s.wait(0.5);
-      await page.evaluate(() => { Desktop95.open("tabs"); });
-      await s.wait(0.5);
-      for (const k of ["F6", "F6"]) await s.press(k, 0.9);
-      for (const k of ["Tab", "Tab", "Tab", "Tab", "Tab"]) await s.press(k, 0.28);
-      for (const k of ["ArrowRight", "ArrowRight", "ArrowRight"]) await s.press(k, 0.45);
+      await s.press("F6", 1); // the other window
+      await all(["Tab", "Tab", "Tab", "Tab", "Tab", "Tab"], 0.22);
+      await all(["ArrowRight", "ArrowRight", "ArrowRight"], 0.5);
       await s.wait(0.6);
     },
   },

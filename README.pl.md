@@ -12,7 +12,7 @@
 [![Bez zależności](https://img.shields.io/badge/zale%C5%BCno%C5%9Bci-0-008080)](package.json)
 
 desktop95-web robi ze zwykłego HTML-a pulpit z 1995 roku: okna, które można przesuwać, pasek zadań, menu, pola, filmy i zdjęcia.
-Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają @CSS_KB@ KB i @JS_KB@ KB. Nie potrzebuje frameworka ani kompilacji.
+Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają 9 KB i 17 KB. Nie potrzebuje frameworka ani kompilacji.
 Film powyżej pokazuje stronę demonstracyjną z tego repozytorium, [index.html](index.html).
 
 ## Okno w minutę
@@ -27,7 +27,26 @@ done
 Plik `hello.html` otwiera się podwójnym kliknięciem, serwer nie jest potrzebny. To cała strona:
 
 ```html
-@HELLO@```
+<!doctype html>
+<html lang="en" class="d95">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>My desktop</title>
+  <link rel="stylesheet" href="desktop95.css">
+  <script defer src="desktop95.js"></script>
+</head>
+<body class="d95-desktop">
+  <ul class="d95-icons">
+    <li><a href="#hello">hello.txt</a></li>
+  </ul>
+  <section class="d95-window" id="hello">
+    <h1>hello.txt</h1>
+    <p>This window moves, resizes, minimizes and closes.</p>
+  </section>
+</body>
+</html>
+```
 
 Pierwszy nagłówek sekcji jest tytułem okna, a `href="#hello"` je otwiera. Obietnicę z tytułu sprawdza [test](tests/first-window.spec.mjs): kopiuje
 te trzy pliki do pustego folderu, otwiera stronę bez serwera, przesuwa okno, zamyka je i otwiera ponownie. Porównuje też kod powyżej z plikiem.
@@ -98,7 +117,7 @@ Dla czytnika ekranu okno jest regionem z nazwą, a jego przyciski mówią na prz
 który otworzył okno. Klawisz Tab nie dochodzi do tego, co leży za oknem na cały ekran. Kto może wskazywać, ale nie może przeciągać, wybiera w menu okna
 Przenieś, a okno idzie za wskaźnikiem do następnego kliknięcia.
 
-Najniższy kontrast tekstu wynosi @LOW@ do 1 (@LOW_WHERE_PL@), a potrzeba 4,5. Tytuł nieaktywnego okna miał w 1995 roku 2,2 do 1, jasnoszary na
+Najniższy kontrast tekstu wynosi 4,59 do 1 (linki w oknie, zestaw forest), a potrzeba 4,5. Tytuł nieaktywnego okna miał w 1995 roku 2,2 do 1, jasnoszary na
 szarym, dlatego tutaj jest biały na ciemniejszym tle. Tabelę liczy w przeglądarce strona [demo/accessibility.html](demo/accessibility.html).
 
 ## Na telefonie
@@ -126,18 +145,15 @@ czcionki zbudowane z kwadratów, jeden kwadrat na jeden piksel. Na Linuksie wych
 bez instrukcji i sam próbował ją wyostrzyć. Teraz czcionki mają program z 12 bajtów, który nic nie robi, i to wystarcza, żeby zostawił je w spokoju.
 Litery powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.py), są wśród nich wszystkie znaki Europy Środkowej i cyrylica.
 
-## Rozmiar i szybkość
-
-@SPEED_PL@
-
-Czas od chwili, gdy HTML jest gotowy, do chwili, gdy działa każde okno, mediana z 21 wczytań, @BROWSER@, @CORES@ rdzenie procesora zajęte też inną pracą.
-Wszystkie liczby są w [results.json](results.json), a `node tools/measure.mjs` mierzy je od nowa. CI kończy się błędem, gdy plik przekroczy swój limit.
 
 ## Co poszło nie tak i co zmieniłem
 
 | Błąd | Jak się pokazał | Teraz |
 |---|---|---|
-@MISTAKES_PL@
+| plan zakładał moduł ES | strona otwarta podwójnym kliknięciem zostaje pusta, bo przeglądarki nie ładują modułów z folderu | zwykły skrypt, a do `import` jest `desktop95.mjs` |
+| menu Start leżało pod oknem | tylko na telefonie, gdzie okno zajmuje cały ekran | okna mają własny stos, test otwiera menu nad oknem na cały ekran |
+| drugie kliknięcie Start otwierało menu od nowa | fokus opuszcza menu, zanim przyjdzie kliknięcie, więc menu było już zamknięte | przycisk pamięta, czy menu było otwarte w chwili naciśnięcia |
+| każde pytanie przyciemniało pulpit wzorem z kropek | nie dało się czytać okien leżących pod spodem | nic się nie przyciemnia, tak jak w 1995 roku, a kliknięcie obok pytania sprawia, że mruga jego tytuł |
 
 ## Inne zestawy
 
@@ -152,7 +168,7 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # limit rozmiaru, potem @TESTS@ testów w Chromium
+npm test                      # limit rozmiaru, potem 100 testów w Chromium
 node tools/serve.mjs          # wypisuje adres dema, podwójne kliknięcie index.html też działa
 ```
 
@@ -170,7 +186,10 @@ docs/reference.md      wszystkie klasy, atrybuty i zdarzenia
 
 ## Ograniczenia
 
-@LIMITS_PL@
+- Testowane w Chromium. Safari nie było testowane wcale i nikt jeszcze nie słuchał tych stron prawdziwym czytnikiem ekranu: testy czytają drzewo dostępności i uruchamiają reguły axe.
+- Arkusz stylów wymaga przeglądarek od 2024 roku, z powodu `zoom` i `:has()`.
+- Pod myszą przyciski w pasku tytułu mają 16 x 14 pikseli, jak w 1995 roku. WCAG 2.2 chce 24. Na ekranie dotykowym same się powiększają, a `data-size="large"` powiększa je wszystkim.
+- W Firefoksie paski przewijania mają właściwe kolory, ale nie mają strzałek, bo ta przeglądarka zna dla nich tylko dwa kolory.
 
 Pomysły na później: wybór kilku pozycji na liście, zmiana rozmiaru przy lewej i górnej krawędzi, sortowanie tabeli, menu pod prawym przyciskiem.
 

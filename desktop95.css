@@ -249,7 +249,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95-page .d95-window:not(dialog) { max-width: none; min-width: 0; margin: 0; }
 .d95-page .d95-window:not(dialog) > .d95-body { overflow: visible; }
 .d95-page .d95-window.is-min { align-self: start; }
-.d95-page .is-min > .d95-body { padding-block: 0; } /* hidden="until-found": the search of the browser still finds the text and opens the window */
+.d95-page .is-min > .d95-body { height: auto !important; min-height: 0 !important; padding-block: 0; } /* hidden="until-found": the search of the browser still finds the text and opens the window */
 .d95-page .is-min > :not(.d95-title, .d95-body) { display: none; }
 .d95-page .d95-window.is-max { position: fixed; z-index: 80000; inset: 0 0 calc(var(--d95-task) + 6px); }
 .d95-page .d95-window.is-max > .d95-body { overflow: auto; }
@@ -370,6 +370,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95 .d95-picture :is(img, video), .d95 .d95-player video { display: block; width: 100%; height: auto; }
 .d95 .d95-player video { padding: 2px; background: #000; box-shadow: var(--d95-sunken); }
 .d95 .d95-player :fullscreen { padding: 0; }
+@media (scripting: enabled) { .d95 .d95-player > video:not(:has(+ .d95-play)) { margin-bottom: 27px; } } /* the place of the buttons, so that nothing moves when they come */
 .d95 .d95-play { display: flex; align-items: center; gap: 0 4px; margin-top: 4px; }
 .d95 .d95-play button { min-width: 0; width: 25px; padding: 0; }
 .d95 .d95-play button:active { box-shadow: var(--d95-pressed); padding: 1px 0 0 1px; }
@@ -414,6 +415,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 { --d95-bar: 26px; --d95-cap: 22px; --d95-row: 26px; --d95-task: 30px; }
   .d95 .d95-body :where(button, a.d95-button, select, input:not([type="checkbox"], [type="radio"], [type="range"])), .d95 .d95-play :where(button) { min-height: 28px; }
   .d95 .d95-play button { width: 28px; }
+  .d95 .d95-player > video:not(:has(+ .d95-play)) { margin-bottom: 32px; }
   .d95 :is(.d95-list > li, .d95-body label, .d95-tree summary) { min-height: 26px; }
   .d95 .d95-tree li::after { top: 13px; }
   .d95 .d95-tree li:not(:has(> details)) { padding-block: 6px; }

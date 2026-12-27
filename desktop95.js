@@ -733,7 +733,7 @@ class Page {
     }, { rootMargin: "-33% 0px -66% 0px" });
     for (const v of this.wins) seen.observe(v.node);
     // At the very end of the page the last window is the active one, however short it is.
-    const end = make("span", { class: "d95-end", "aria-hidden": "true" });
+    const end = make("div", { style: "height: 1px", "aria-hidden": "true" });
     root.append(end);
     new IntersectionObserver(([e]) => { if (e.isIntersecting && scrollY > 0 && !this.pinned) this.activate(this.wins.at(-1)); }).observe(end);
     for (const t of ["pointerdown", "focusin"]) root.addEventListener(t, (e) => { const v = this.wins.find((o) => o.node.contains(e.target)); if (v && v !== this.active) this.activate(v); });

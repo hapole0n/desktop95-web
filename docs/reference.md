@@ -41,7 +41,7 @@ A desktop can also be a part of a page: `<div class="d95-desktop" style="height:
 | `data-flush` | the content touches the frame: a page, a picture, a film |
 
 The first `h1`, `h2` or `h3` of the window is its title, an `<img>` in it becomes the button with the menu of the window. These parts have their own
-place: `.d95-menubar` and `.d95-toolbar` above the content, `.d95-status` below it.
+place: `.d95-menubar` and `<div class="d95-toolbar" role="group" aria-label="...">` above the content, `.d95-status` below it.
 
 ## A long page
 
@@ -57,7 +57,7 @@ place: `.d95-menubar` and `.d95-toolbar` above the content, `.d95-status` below 
   </main>
   <nav class="d95-taskbar" aria-label="Sections">
     <div class="d95-tasks"><a href="#about"><img src="icons/user-16.png" alt=""><span>About</span></a></div>
-    <div class="d95-tray"><a href="pl.html" hreflang="pl" lang="pl" aria-label="PL, polski">PL</a><time class="d95-clock"></time></div>
+    <div class="d95-tray"><a href="pl.html" hreflang="pl" lang="pl" aria-label="PL, polski">PL</a><span class="d95-clock"></span></div>
   </nav>
 </body>
 ```
@@ -79,7 +79,7 @@ place: `.d95-menubar` and `.d95-toolbar` above the content, `.d95-status` below 
     <li><hr></li>
     <li><button id="off">Close everything</button></li>
   </ul>
-  <div class="d95-tray"><time class="d95-clock"></time></div>
+  <div class="d95-tray"><span class="d95-clock"></span></div>
 </nav>
 ```
 
@@ -92,8 +92,8 @@ place: `.d95-menubar` and `.d95-toolbar` above the content, `.d95-status` below 
 | In an item | |
 |---|---|
 | `disabled` | grey, can be reached and read, does nothing |
-| `aria-checked="true"` | a check mark that the click changes |
-| `aria-checked` and `data-group="size"` | one of many: the others of the group lose their mark |
+| `data-check="on"` or `"off"` | a check mark that the click changes, `aria-checked` says how it is now |
+| `data-check` and `data-group="size"` | one of many: the others of the group lose their mark |
 | `<li><hr></li>` | a line between items |
 
 ## Fields and small parts
@@ -114,7 +114,7 @@ place: `.d95-menubar` and `.d95-toolbar` above the content, `.d95-status` below 
 
 ## Tabs and lists
 
-`<div class="d95-tabs" data-label="Settings">` with `<section data-tab="General">`. `data-selected` on the page that is shown first.
+`<div class="d95-tabs" data-label="Settings">` with `<div data-tab="General">`. `data-selected` on the page that is shown first.
 
 `<ul class="d95-list" data-label="Cities">` with `<li data-value="lub">Lublin</li>`. The list sends `change` after every choice and `d95:pick` after
 Enter or a double click, `list.dataset.value` is the value or the text.

@@ -90,7 +90,9 @@ class Menu {
       li.setAttribute("role", "none");
       const item = li.firstElementChild;
       if (!item?.matches("button, a")) continue;
-      item.setAttribute("role", item.hasAttribute("aria-checked") ? (item.dataset.group ? "menuitemradio" : "menuitemcheckbox") : "menuitem");
+      const { check, group } = item.dataset; // data-check="on" or "off": a mark in front, with data-group one of many
+      if (check) item.setAttribute("aria-checked", String(check === "on"));
+      item.setAttribute("role", check ? (group ? "menuitemradio" : "menuitemcheckbox") : "menuitem");
       item.tabIndex = -1;
       if (item.disabled) { item.disabled = false; item.setAttribute("aria-disabled", "true"); } // stays reachable, so that a screen reader can say it
       const sub = subOf(item);
@@ -504,7 +506,7 @@ class Desk {
     if (!root.closest(".d95")) root.classList.add("d95");
     const w = (k) => word(root, k), nodes = [...root.querySelectorAll(":scope > :is(.d95-window, dialog)")];
     this.icons = root.querySelector(":scope > .d95-icons");
-    this.bar = root.querySelector(":scope > .d95-taskbar") || make("nav", { class: "d95-taskbar" }, make("div", { class: "d95-tray" }, make("time", { class: "d95-clock" })));
+    this.bar = root.querySelector(":scope > .d95-taskbar") || make("nav", { class: "d95-taskbar" }, make("div", { class: "d95-tray" }, make("span", { class: "d95-clock" })));
     this.bar.remove();
     this.area = make("div", { class: "d95-area" }, [...root.childNodes]);
     this.tasks = make("div", { class: "d95-tasks", role: "group", "aria-label": w("windows") });
@@ -870,7 +872,6 @@ function upgrade(root) {
   each(".d95-player", player);
   each(".d95-photos", photos);
   each(".d95-menubar", (ul) => { const m = new Menu(ul); document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target)) m.closeIn(ul); }); });
-  each(".d95-toolbar", (n) => { if (!n.hasAttribute("role")) n.setAttribute("role", "group"); });
   return root;
 }
 const done = new WeakSet(), desks = [], pages = [];

@@ -62,9 +62,9 @@ Buttons, fields, check boxes, sliders and progress bars are ordinary HTML elemen
 |---|---|
 | `<section class="d95-window" id="a"><h2>...</h2>` | a window, `data-x`, `data-y`, `data-w`, `data-h` say where, `data-closed` keeps it closed at first, `data-fixed` keeps its size |
 | `<ul class="d95-icons"><li><a href="#a"><img ...>name</a>` | shortcuts, a link to any other page works too |
-| `<ul class="d95-menubar"><li><button>File</button><ul>...` | a menu bar with submenus, `aria-checked` gives a check mark, `data-group` makes one of many |
+| `<ul class="d95-menubar"><li><button>File</button><ul>...` | a menu bar with submenus, `data-check="on"` gives a check mark, `data-group` makes one of many |
 | `<nav class="d95-taskbar"><ul class="d95-start">...` | the start menu, `<div class="d95-tray">` is the corner with the clock |
-| `<div class="d95-tabs"><section data-tab="Name">` | tabs |
+| `<div class="d95-tabs"><div data-tab="Name">` | tabs |
 | `<ul class="d95-list" data-label="Cities">` | a list with one choice, sends `change`, the value is in `data-value` |
 | `<figure class="d95-player"><video ...>` | a film with its own buttons, `data-autoplay` plays only while it is on the screen |
 | `<ul class="d95-photos"><li><a href="large.jpg"><img ...>` | photos that open in a window |

@@ -51,7 +51,7 @@ for (const [value, text] of Object.entries(SCHEMES)) {
   card.append(text);
   item.textContent = text;
   item.dataset.group = "scheme";
-  item.setAttribute("aria-checked", String(!value));
+  item.dataset.check = value ? "off" : "on";
   for (const b of [card, item]) b.addEventListener("click", () => choose(value));
   $("schemes").append(card);
   li.append(item);

@@ -9,9 +9,9 @@ const BAR = `<section class="d95-window" id="w" data-w="400"><h2>w</h2>
       <li><button id="print" disabled>Print</button></li>
       <li><a id="link" href="#w">Link</a></li></ul></li>
     <li><button>View</button><ul>
-      <li><button id="grid" aria-checked="false">Grid</button></li>
-      <li><button id="small" data-group="size" aria-checked="true">Small</button></li>
-      <li><button id="large" data-group="size" aria-checked="false">Large</button></li></ul></li>
+      <li><button id="grid" data-check="off">Grid</button></li>
+      <li><button id="small" data-group="size" data-check="on">Small</button></li>
+      <li><button id="large" data-group="size" data-check="off">Large</button></li></ul></li>
   </ul><input id="text" aria-label="Text"></section>`;
 const chosen = (page) => page.evaluate(() => { window.got = []; document.addEventListener("click", (e) => { if (e.target.id) window.got.push(e.target.id); }); });
 
@@ -84,7 +84,7 @@ test.describe("menu bar", () => {
 
 test("start menu: opens, walks, closes and gives the focus back", async ({ page }) => {
   await show(page, `<section class="d95-window" id="w" data-closed><h2>w</h2></section>
-    <nav class="d95-taskbar"><ul class="d95-start" data-side="test"><li><button>More</button><ul><li><a href="#w">Window</a></li></ul></li><li><button id="other">Other</button></li></ul><div class="d95-tray"><time class="d95-clock"></time></div></nav>`);
+    <nav class="d95-taskbar"><ul class="d95-start" data-side="test"><li><button>More</button><ul><li><a href="#w">Window</a></li></ul></li><li><button id="other">Other</button></li></ul><div class="d95-tray"><span class="d95-clock"></span></div></nav>`);
   const go = page.getByRole("button", { name: "Start" });
   await go.press("Enter");
   await expect(page.getByRole("menuitem", { name: "More" })).toBeFocused();

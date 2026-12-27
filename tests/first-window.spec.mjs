@@ -40,7 +40,7 @@ test("a screen reader finds the window, its buttons, the text and the taskbar", 
         - link "hello.txt"
     - region "hello.txt":
       - button "Window menu hello.txt"
-      - heading "hello.txt" [level=2]
+      - heading "hello.txt" [level=1]
       - button "Minimize hello.txt"
       - button "Maximize hello.txt"
       - button "Close hello.txt"
@@ -48,7 +48,7 @@ test("a screen reader finds the window, its buttons, the text and the taskbar", 
     - navigation "Taskbar":
       - group "Open windows":
         - button "hello.txt" [pressed]
-      - time
+      - text: /\\d\\d:\\d\\d/
   `);
 });
 

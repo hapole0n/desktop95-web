@@ -61,11 +61,11 @@
     </li>
     <li><button>View</button>
       <ul>
-        <li><button aria-checked="true" data-note="wrap">Wrap lines</button></li>
+        <li><button data-check="on" data-note="wrap">Wrap lines</button></li>
         <li><button>Letters</button>
           <ul>
-            <li><button aria-checked="true" data-group="size" data-note="small">Small</button></li>
-            <li><button aria-checked="false" data-group="size" data-note="large">Large</button></li>
+            <li><button data-check="on" data-group="size" data-note="small">Small</button></li>
+            <li><button data-check="off" data-group="size" data-note="large">Large</button></li>
           </ul>
         </li>
         <li><button disabled>Zoom</button></li>
@@ -75,7 +75,7 @@
       <ul><li><button data-note="about">About notes</button></li></ul>
     </li>
   </ul>
-  <div class="d95-toolbar" aria-label="Notes">
+  <div class="d95-toolbar" role="group" aria-label="Notes">
     <button data-note="new" data-tip="New"><img src="icons/notepad-16.png" alt="New"></button>
     <button data-note="save" data-tip="Save"><img src="icons/disk-16.png" alt="Save"></button>
   </div>
@@ -122,16 +122,16 @@ Change this text and close the window: it asks first.</textarea>
   <h2><img src="icons/folder-16.png" alt="">Tabs</h2>
   <div data-sample="data-tab is the name on the tab">
     <div class="d95-tabs" data-label="Settings">
-      <section data-tab="General">
+      <div data-tab="General">
         <p>Without JavaScript the pages stand one under another, each with its name.</p>
         <label><input type="checkbox" checked> Show the clock</label>
-      </section>
-      <section data-tab="Screen">
+      </div>
+      <div data-tab="Screen">
         <p>640 x 480 pixels, 256 colours.</p>
-      </section>
-      <section data-tab="Sound">
+      </div>
+      <div data-tab="Sound">
         <p>There is none.</p>
-      </section>
+      </div>
     </div>
   </div>
 </section>
@@ -145,7 +145,7 @@ Change this text and close the window: it asks first.</textarea>
     <button data-ask="warning">Warning</button>
     <button data-ask="error">Error</button>
   </p>
-  <pre class="d95-paper demo-code" id="ask-code" tabindex="0" aria-label="Code of the dialog"></pre>
+  <pre class="d95-paper demo-code" id="ask-code" tabindex="0" role="group" aria-label="Code of the dialog"></pre>
   <p>Answer: <output id="answer">none yet</output></p>
 </section>
 
@@ -173,7 +173,7 @@ Change this text and close the window: it asks first.</textarea>
   <h2><img src="icons/paint-16.png" alt="">Colours</h2>
   <p>Five schemes. Without a choice the desktop follows the light or dark mode of the system.</p>
   <div class="demo-schemes" id="schemes"></div>
-  <pre class="d95-paper demo-code" id="scheme-code" tabindex="0" aria-label="Code of the scheme"></pre>
+  <pre class="d95-paper demo-code" id="scheme-code" tabindex="0" role="group" aria-label="Code of the scheme"></pre>
 </section>
 
 <section class="d95-window" id="keys" data-closed data-x="320" data-y="36" data-w="460">
@@ -232,12 +232,12 @@ Change this text and close the window: it asks first.</textarea>
     <li><button><img src="icons/paint.png" alt="">Colours</button>
       <ul id="scheme-menu"></ul>
     </li>
-    <li><button aria-checked="true" id="pixel">Pixel letters</button></li>
+    <li><button data-check="on" id="pixel">Pixel letters</button></li>
     <li><a href="#keys"><img src="icons/joystick.png" alt="">Keyboard</a></li>
     <li><hr></li>
     <li><button id="off"><img src="icons/power.png" alt="">Close everything</button></li>
   </ul>
-  <div class="d95-tray"><time class="d95-clock"></time></div>
+  <div class="d95-tray"><span class="d95-clock"></span></div>
 </nav>
 
 </body>

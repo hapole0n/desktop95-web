@@ -61,9 +61,9 @@ Przyciski, pola, suwaki i paski postępu to zwykłe elementy HTML bez żadnej kl
 |---|---|
 | `<section class="d95-window" id="a"><h2>...</h2>` | okno, jego miejsce podają `data-x`, `data-y`, `data-w`, `data-h`, z `data-closed` jest na początku zamknięte, z `data-fixed` ma stały rozmiar |
 | `<ul class="d95-icons"><li><a href="#a"><img ...>nazwa</a>` | skróty, link do dowolnej innej strony też działa |
-| `<ul class="d95-menubar"><li><button>File</button><ul>...` | pasek menu z podmenu, `aria-checked` daje znacznik, `data-group` pozwala wybrać jedno z kilku |
+| `<ul class="d95-menubar"><li><button>File</button><ul>...` | pasek menu z podmenu, `data-check="on"` daje znacznik, `data-group` pozwala wybrać jedno z kilku |
 | `<nav class="d95-taskbar"><ul class="d95-start">...` | menu Start, `<div class="d95-tray">` to róg z zegarem |
-| `<div class="d95-tabs"><section data-tab="Name">` | karty |
+| `<div class="d95-tabs"><div data-tab="Name">` | karty |
 | `<ul class="d95-list" data-label="Cities">` | lista z jednym wyborem, wysyła `change`, wartość jest w `data-value` |
 | `<figure class="d95-player"><video ...>` | film z własnymi przyciskami, z `data-autoplay` gra tylko wtedy, gdy go widać |
 | `<ul class="d95-photos"><li><a href="large.jpg"><img ...>` | zdjęcia, które otwierają się w oknie |

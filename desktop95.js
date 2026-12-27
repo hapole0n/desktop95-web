@@ -3,7 +3,7 @@
    A classic script on purpose: <script defer src="desktop95.js"> also works when the page is opened with a double click.
    For import there is desktop95.mjs. Everything public is in the global object Desktop95, see the end of the file.
 
-   words and small helpers   menus   tabs, lists, tooltips   frame of a window   window of a desktop   desktop
+   words and small helpers   menus   tabs, lists, shortcuts, tooltips   frame of a window   window of a desktop   desktop
    section of a page   page   questions   films and photos   start */
 (() => {
 "use strict";
@@ -214,7 +214,7 @@ function taskbar(bar) {
   if (clocks.length) tick();
 }
 
-/* ---------- tabs, lists, tooltips ---------- */
+/* ---------- tabs, lists, shortcuts, tooltips ---------- */
 function tabs(box) {
   const panels = [...box.children].filter((n) => n.dataset.tab !== undefined), bar = make("div", { role: "tablist", "aria-label": box.dataset.label });
   const show = (i, focus) => panels.forEach((p, k) => {
@@ -270,6 +270,23 @@ function list(ul) {
     if (!li) return;
     e.preventDefault();
     choose(li);
+  });
+}
+
+/** Text beside a picture gets an element of its own: only the name of a shortcut turns blue, and only the name on a button is cut. */
+const wrap = (a) => { if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3))); };
+
+/** Shortcuts: arrow keys go to the nearest one in that direction, letters to the next name. */
+function shortcuts(ul) {
+  const all = [...ul.querySelectorAll("a")], at = (n) => { const r = n.getBoundingClientRect(); return [r.left, r.top]; };
+  all.forEach(wrap);
+  ul.addEventListener("keydown", (e) => {
+    const me = e.target.closest("a"), way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!me || !plain(e)) return;
+    if (!way) { letter(all, all.indexOf(me), e.key)?.focus(); return; }
+    e.preventDefault();
+    const [x, y] = at(me), [dx, dy] = way, far = ([, a, b]) => Math.abs(a) * (dx ? 1 : 4) + Math.abs(b) * (dy ? 1 : 4);
+    all.map((n) => [n, at(n)[0] - x, at(n)[1] - y]).filter(([, a, b]) => a * dx + b * dy > 0).sort((a, b) => far(a) - far(b))[0]?.[0].focus();
   });
 }
 
@@ -526,8 +543,6 @@ class Desk {
     taskbar(this.bar);
     root.append(this.area, this.bar, this.voice);
     root.dataset.ready = "";
-    for (const a of this.icons?.querySelectorAll("a") || []) if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3))); // the colour of a chosen shortcut is only behind its name
-    if (this.icons) this.arrows(this.icons);
     this.memory = root.hasAttribute("data-remember") ? `d95:${root.dataset.remember || root.id || "desktop"}` : null;
     this.measure();
     this.begin(nodes);
@@ -629,19 +644,6 @@ class Desk {
     if (!v) return;
     e.preventDefault();
     v.open({ from: a });
-  }
-
-  /** Arrow keys and letters walk over the shortcuts. */
-  arrows(ul) {
-    ul.addEventListener("keydown", (e) => {
-      const me = e.target.closest("a"), way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], all = [...ul.querySelectorAll("a")];
-      if (!me || !plain(e)) return;
-      if (!way) { letter(all, all.indexOf(me), e.key)?.focus(); return; }
-      e.preventDefault();
-      const at = (n) => { const r = n.getBoundingClientRect(); return [r.left, r.top]; }, [x, y] = at(me), [dx, dy] = way;
-      const far = ([, a, b]) => Math.abs(a) * (dx ? 1 : 4) + Math.abs(b) * (dy ? 1 : 4);
-      all.map((o) => [o, at(o)[0] - x, at(o)[1] - y]).filter(([, a, b]) => a * dx + b * dy > 0).sort((a, b) => far(a) - far(b))[0]?.[0].focus();
-    });
   }
 
   /** Restore, Move, Size, Minimize, Maximize, Close. */
@@ -756,14 +758,14 @@ class Page {
 
   /** What is not in the HTML is made here: the taskbar, a button for every section, the start menu. */
   nav() {
-    const { root } = this, words = (a) => { if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3))); };
+    const { root } = this;
     this.bar = root.querySelector(":scope > .d95-taskbar") || root.appendChild(make("nav", { class: "d95-taskbar", "aria-label": word(root, "sections") }));
     let tasks = this.bar.querySelector(":scope > .d95-tasks");
     if (!tasks) {
       tasks = make("div", { class: "d95-tasks" }, this.wins.map((v) => make("a", { href: `#${v.node.id}` }, v.icon && make("img", { src: v.icon, alt: "" }), v.title)));
       this.bar.insertBefore(tasks, this.bar.querySelector(":scope > .d95-tray"));
     }
-    for (const a of tasks.children) words(a);
+    [...tasks.children].forEach(wrap);
     if (!this.bar.querySelector(":scope > .d95-start")) this.bar.prepend(make("ul", { class: "d95-start", "data-side": document.title.split(/[,:|-]/)[0].trim() }, [...tasks.children].map((a) => make("li", {}, make("a", { href: a.getAttribute("href") }, a.querySelector("img")?.cloneNode(), a.textContent.trim())))));
     taskbar(this.bar);
   }
@@ -883,6 +885,7 @@ function upgrade(root) {
   const each = (css, fn) => { for (const n of [...(root.matches?.(css) ? [root] : []), ...root.querySelectorAll(css)]) if (!done.has(n)) { done.add(n); fn(n); } };
   each(".d95-tabs", tabs);
   each(".d95-list", list);
+  each(".d95-icons", shortcuts);
   each(".d95-player", player);
   each(".d95-photos", photos);
   each(".d95-menubar", (ul) => { const m = new Menu(ul); document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target)) m.closeIn(ul); }); });

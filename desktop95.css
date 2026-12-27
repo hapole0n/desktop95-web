@@ -255,6 +255,8 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95-page .is-min > :not(.d95-title, .d95-body) { display: none; }
 .d95-page .d95-window.is-max { position: fixed; z-index: 80000; inset: 0 0 calc(var(--d95-task) + 6px); }
 .d95-page .d95-window.is-max > .d95-body { overflow: auto; }
+.d95-page > .d95-icons { position: fixed; left: 8px; top: 16px; flex-direction: column; } /* shortcuts beside the windows, only where there is room */
+@media (max-width: 1339px) { .d95-page > .d95-icons { display: none; } }
 .d95-page > .d95-taskbar { position: fixed; z-index: 90000; left: 0; right: 0; bottom: 0; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
 :root:has(> .d95-page) { scroll-padding: 12px 0 calc(var(--d95-task, 22px) * var(--d95-zoom, 1) + 18px); }
 :root:has(> .d95-page .is-max) { overflow: hidden; }

@@ -1,0 +1,23 @@
+/* Only for the demo page: two columns, the part on the left and its code on the right. */
+[data-sample] { container-type: inline-size; }
+.demo-pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; margin-bottom: 12px; }
+.demo-pair > .demo-live { min-width: 0; }
+.demo-pair > .demo-live > :last-child { margin-bottom: 0; }
+.demo-side { position: relative; min-width: 0; display: flex; }
+.d95 .demo-code { flex: 1; margin: 0 0 8px; max-height: 330px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.d95 .demo-side .demo-code { margin: 0; padding-bottom: 34px; }
+.demo-side button { position: absolute; right: 22px; bottom: 6px; }
+.demo-title { margin: 0 0 6px; }
+.demo-code b { font-weight: 400; color: var(--d95-link); }
+.demo-schemes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.d95 .demo-schemes button { display: block; min-width: 0; padding: 4px; text-align: center; }
+.demo-schemes button > span { display: block; padding: 6px; margin-bottom: 4px; background: var(--d95-desk); }
+.demo-schemes button > span > span { display: block; height: 36px; padding: 3px; background: var(--d95-face); box-shadow: var(--d95-frame); }
+.demo-schemes button > span > span::before { content: ""; display: block; height: 8px; background: var(--d95-title); }
+.demo-schemes button > span > span::after { content: ""; display: block; height: 20px; margin-top: 2px; background: var(--d95-paper); box-shadow: var(--d95-sunken); }
+#note { flex: 1; width: 100%; height: 100%; min-height: 0; resize: none; font-family: var(--d95-mono); }
+#note.large { font: 16px/22px var(--d95-mono); }
+#note.long { white-space: pre; }
+#menus .d95-body { display: flex; overflow: hidden; }
+@media (max-width: 640px) { .demo-pair { grid-template-columns: minmax(0, 1fr); } }
+.demo-wide { overflow-x: auto; margin-bottom: 12px; }

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pl" class="d95">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, viewport-fit=cover">
+  <title>Chromowane kule, strona z okien</title>
+  <meta name="description" content="Jak liczy się sześć kul nad szachownicą: film, zdjęcia i kod, który je rysuje.">
+  <link rel="alternate" hreflang="en" href="page.html">
+  <link rel="icon" href="../icons/photos.png">
+  <link rel="stylesheet" href="../desktop95.css">
+  <link rel="stylesheet" href="../desktop95-pixel.css">
+  <script defer src="../desktop95.js"></script>
+  <style> /* the only CSS that belongs to this page */
+    .page-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: center; }
+  </style>
+</head>
+<body class="d95-page">
+<a class="d95-skip" href="#main">Przejdź do treści</a>
+
+<main class="d95-sheet" id="main">
+
+  <section class="d95-window d95-wide" id="top">
+    <h2><img src="../icons/photos-16.png" alt="">Chromowane kule</h2>
+    <div class="d95-body d95-read page-hero">
+      <div>
+        <h1>Sześć kul, jedna szachownica, osiem sekund</h1>
+        <p>Każdy obraz na tej stronie jest policzony: bez kamery, bez gotowego modelu, około stu wierszy w Pythonie.</p>
+        <p>Strona jest przykładem dla <a href="../index.html">desktop95-web</a>. Każda sekcja to okno: można je zwinąć albo powiększyć na cały ekran, a pasek zadań na dole jest menu.</p>
+      </div>
+      <span class="d95-picture"><img src="../demo/media/evening.webp" width="1280" height="960" alt="Sześć kolorowych kul na czerwono-białej szachownicy w wieczornym świetle, środkowa jest lustrem"></span>
+    </div>
+  </section>
+
+  <section class="d95-window d95-wide" id="film">
+    <h2><img src="../icons/player-16.png" alt="">Film</h2>
+    <div class="d95-body">
+      <figure class="d95-player">
+        <video src="../demo/media/spheres.mp4" poster="../demo/media/spheres.webp" width="960" height="540"
+          controls playsinline muted loop preload="none" data-silent data-autoplay aria-label="Kamera okrąża kule jeden raz"></video>
+        <figcaption>Jedno okrążenie kamery, 192 klatki. Film gra tylko wtedy, gdy go widać, i wcale, gdy w systemie ustawiono mniej ruchu.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="d95-window" id="how">
+    <h2><img src="../icons/lamp-16.png" alt="">Droga promienia</h2>
+    <div class="d95-body d95-read">
+      <p>Dla każdego piksela z kamery wychodzi promień, który przechodzi przez ten piksel w głąb obrazu. Równanie kwadratowe mówi, czy trafia w kulę i jak daleko. Liczy się najkrótsza odległość.</p>
+      <p>Na kuli promień odbija się i rusza od nowa, najwyżej trzy razy. Dlatego w kulach widać szachownicę, a w niej pozostałe kule. Promień, który w nic nie trafi, dostaje kolor nieba.</p>
+      <p>Z każdego punktu podłogi wychodzi jeszcze jeden promień, w stronę słońca. Jeśli po drodze stoi kula, punkt leży w cieniu.</p>
+    </div>
+  </section>
+
+  <section class="d95-window" id="code">
+    <h2><img src="../icons/term-16.png" alt="">Równanie</h2>
+    <div class="d95-body d95-read">
+      <p>Ten fragment decyduje, w co trafia promień. Działa dla 300 000 promieni naraz, dlatego nie ma tu pętli po pikselach:</p>
+      <pre class="d95-screen" tabindex="0" role="group" aria-label="Równanie">def nearest(o, d):
+    best = np.full(len(d), np.inf)
+    for c, r in BALLS:
+        oc = o - c
+        b = (oc * d).sum(-1)
+        h = b * b - ((oc * oc).sum(-1) - r * r)
+        t = -b - np.sqrt(np.maximum(h, 0))
+        hit = (h &gt; 0) &amp; (t &gt; 1e-3) &amp; (t &lt; best)
+        best[hit] = t[hit]
+    return best</pre>
+    </div>
+  </section>
+
+  <section class="d95-window d95-wide" id="photos">
+    <h2><img src="../icons/photos-16.png" alt="">Zdjęcia</h2>
+    <div class="d95-body d95-read">
+      <p>Te same kule o czterech porach dnia. Kliknięcie otwiera duże zdjęcie.</p>
+      <ul class="d95-photos" data-label="Chromowane kule">
+        <li><a href="../demo/media/noon.webp"><img src="../demo/media/noon-small.webp" width="400" height="300" loading="lazy" alt="W południe"></a></li>
+        <li><a href="../demo/media/evening.webp"><img src="../demo/media/evening-small.webp" width="400" height="300" loading="lazy" alt="Wieczorem"></a></li>
+        <li><a href="../demo/media/night.webp"><img src="../demo/media/night-small.webp" width="400" height="300" loading="lazy" alt="W nocy"></a></li>
+        <li><a href="../demo/media/teal.webp"><img src="../demo/media/teal-small.webp" width="400" height="300" loading="lazy" alt="Na turkusowej podłodze"></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="d95-window" id="numbers">
+    <h2><img src="../icons/chart-16.png" alt="">Liczby</h2>
+    <div class="d95-body d95-read">
+      <table class="d95-table">
+        <thead><tr><th>Co</th><th>Ile</th></tr></thead>
+        <tbody>
+          <tr><td>Obraz</td><td>960 x 540 pikseli</td></tr>
+          <tr><td>Promienie z kamery</td><td>4 na każdy piksel, 2 miliony na klatkę</td></tr>
+          <tr><td>Kolejne odbicia</td><td>najwyżej 3</td></tr>
+          <tr><td>Film</td><td>192 klatki, 24 na sekundę</td></tr>
+          <tr><td>Kule</td><td>6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="d95-window" id="files">
+    <h2><img src="../icons/folder-16.png" alt="">Pliki</h2>
+    <div class="d95-body d95-read">
+      <p>Wszystko jest w repozytorium:</p>
+      <div class="d95-paper">
+        <ul class="d95-tree">
+          <li><details open><summary>tools</summary><ul><li>make_media.py</li></ul></details></li>
+          <li><details open><summary>demo</summary><ul><li>media</li></ul></details></li>
+          <li><details open><summary>examples</summary><ul><li>page.html</li><li>page.pl.html</li></ul></details></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="d95-window d95-wide" id="end">
+    <h2><img src="../icons/window-16.png" alt="">To wszystko</h2>
+    <div class="d95-body d95-read">
+      <p>Weź tę stronę, wstaw własne sekcje i zostaw resztę.</p>
+      <p class="d95-row"><a class="d95-button" href="../index.html">Wszystkie części z kodem</a> <a class="d95-button" href="../hello.html">Pierwsze okno w 19 wierszach</a></p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="d95-taskbar" aria-label="Sekcje">
+  <div class="d95-tasks">
+    <a href="#top"><img src="../icons/photos-16.png" alt=""><span>Chromowane kule</span></a>
+    <a href="#film"><img src="../icons/player-16.png" alt=""><span>Film</span></a>
+    <a href="#how"><img src="../icons/lamp-16.png" alt=""><span>Droga promienia</span></a>
+    <a href="#code"><img src="../icons/term-16.png" alt=""><span>Równanie</span></a>
+    <a href="#photos"><img src="../icons/photos-16.png" alt=""><span>Zdjęcia</span></a>
+    <a href="#numbers"><img src="../icons/chart-16.png" alt=""><span>Liczby</span></a>
+    <a href="#files"><img src="../icons/folder-16.png" alt=""><span>Pliki</span></a>
+  </div>
+  <div class="d95-tray">
+    <span><a href="page.html" lang="en" hreflang="en" aria-label="English">EN</a><a href="page.pl.html" lang="pl" hreflang="pl" aria-current="page" aria-label="Polski">PL</a></span>
+    <time class="d95-clock"></time>
+  </div>
+</nav>
+
+</body>
+</html>

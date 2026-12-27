@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" class="d95">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>desktop95-web, every part with its code</title>
+  <meta name="description" content="A desktop from 1995 for the browser: windows, menus, taskbar, fields, films and photos in one CSS file and one JavaScript file.">
+  <link rel="icon" href="icons/window.png">
+  <link rel="stylesheet" href="desktop95.css">
+  <link rel="stylesheet" href="desktop95-pixel.css" id="letters">
+  <link rel="stylesheet" href="demo/demo.css">
+  <script defer src="demo/demo.js"></script>
+  <script defer src="desktop95.js"></script>
+</head>
+<body class="d95-desktop">
+
+<ul class="d95-icons">
+  <li><a href="#welcome"><img src="icons/notepad.png" alt="">readme.txt</a></li>
+  <li><a href="#controls"><img src="icons/window.png" alt="">Buttons and fields</a></li>
+  <li><a href="#menus"><img src="icons/term.png" alt="">Menus</a></li>
+  <li><a href="#lists"><img src="icons/tree.png" alt="">Lists</a></li>
+  <li><a href="#tabs"><img src="icons/folder.png" alt="">Tabs</a></li>
+  <li><a href="#dialogs"><img src="icons/question.png" alt="">Dialogs</a></li>
+  <li><a href="#film"><img src="icons/player.png" alt="">Film</a></li>
+  <li><a href="#photos"><img src="icons/photos.png" alt="">Photos</a></li>
+  <li><a href="#colours"><img src="icons/paint.png" alt="">Colours</a></li>
+  <li><a href="#keys"><img src="icons/joystick.png" alt="">Keyboard</a></li>
+</ul>
+
+<section class="d95-window" id="controls" data-x="560" data-y="24" data-w="640">
+  <h2><img src="icons/window-16.png" alt="">Buttons and fields</h2>
+  <div data-sample="Plain HTML elements, no classes">
+    <p class="d95-row">
+      <button class="d95-default">OK</button>
+      <button>Cancel</button>
+      <button disabled>Not now</button>
+    </p>
+    <fieldset>
+      <legend>Print</legend>
+      <label><input type="radio" name="what" checked> Everything</label><br>
+      <label><input type="radio" name="what"> Page 1</label><br>
+      <label><input type="checkbox" checked> In colour</label>
+    </fieldset>
+    <p><label>Name <input value="report.txt" size="14"></label></p>
+    <p><label>Paper <select><option>A4<option>A5<option>Letter</select></label></p>
+    <p><label>Speed <input type="range" value="60"></label></p>
+    <progress value="64" max="100" aria-label="Printing"></progress>
+  </div>
+</section>
+
+<section class="d95-window" id="menus" data-closed data-x="230" data-y="70" data-w="420" data-h="300" data-flush>
+  <h2><img src="icons/notepad-16.png" alt="">notes.txt</h2>
+  <ul class="d95-menubar" aria-label="Notes">
+    <li><button>File</button>
+      <ul>
+        <li><button data-note="new">New</button></li>
+        <li><button data-note="save">Save</button></li>
+        <li><hr></li>
+        <li><button data-note="close">Close</button></li>
+      </ul>
+    </li>
+    <li><button>View</button>
+      <ul>
+        <li><button aria-checked="true" data-note="wrap">Wrap lines</button></li>
+        <li><button>Letters</button>
+          <ul>
+            <li><button aria-checked="true" data-group="size" data-note="small">Small</button></li>
+            <li><button aria-checked="false" data-group="size" data-note="large">Large</button></li>
+          </ul>
+        </li>
+        <li><button disabled>Zoom</button></li>
+      </ul>
+    </li>
+    <li><button>Help</button>
+      <ul><li><button data-note="about">About notes</button></li></ul>
+    </li>
+  </ul>
+  <div class="d95-toolbar" aria-label="Notes">
+    <button data-note="new" data-tip="New"><img src="icons/notepad-16.png" alt="New"></button>
+    <button data-note="save" data-tip="Save"><img src="icons/disk-16.png" alt="Save"></button>
+  </div>
+  <textarea id="note" aria-label="Text of the note" spellcheck="false">The menu bar is a list of buttons, a menu is a list inside of it.
+
+F10 is not needed: Tab reaches the bar, the arrow keys walk through it, a letter jumps to the item that begins with it.
+
+Change this text and close the window: it asks first.</textarea>
+  <p class="d95-status"><span id="note-state">saved</span><span id="note-count"></span></p>
+</section>
+
+<section class="d95-window" id="lists" data-closed data-x="250" data-y="40" data-w="660">
+  <h2><img src="icons/tree-16.png" alt="">Lists, tables, trees</h2>
+  <div data-sample="One choice of many: arrow keys, letters, Home and End">
+    <ul class="d95-list" data-label="Printers">
+      <li data-selected><img src="icons/printer-16.png" alt="">Room 12</li>
+      <li><img src="icons/printer-16.png" alt="">Library</li>
+      <li><img src="icons/printer-16.png" alt="">Office</li>
+    </ul>
+  </div>
+  <div data-sample="A table and a tree are only CSS">
+    <table class="d95-table">
+      <thead><tr><th>Name</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>readme.txt</td><td>2 KB</td></tr>
+        <tr><td>spheres.mp4</td><td>1 MB</td></tr>
+      </tbody>
+    </table>
+    <br>
+    <div class="d95-paper">
+      <ul class="d95-tree">
+        <li><details open><summary>desktop</summary>
+          <ul>
+            <li>readme.txt</li>
+            <li><details><summary>icons</summary><ul><li>folder.png</li></ul></details></li>
+          </ul></details>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="d95-window" id="tabs" data-closed data-x="270" data-y="60" data-w="620">
+  <h2><img src="icons/folder-16.png" alt="">Tabs</h2>
+  <div data-sample="data-tab is the name on the tab">
+    <div class="d95-tabs" data-label="Settings">
+      <section data-tab="General">
+        <p>Without JavaScript the pages stand one under another, each with its name.</p>
+        <label><input type="checkbox" checked> Show the clock</label>
+      </section>
+      <section data-tab="Screen">
+        <p>640 x 480 pixels, 256 colours.</p>
+      </section>
+      <section data-tab="Sound">
+        <p>There is none.</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="d95-window" id="dialogs" data-closed data-x="290" data-y="80" data-w="560">
+  <h2><img src="icons/question-16.png" alt="">Dialogs</h2>
+  <p>A dialog keeps the focus until it is answered, Escape gives <code>null</code>. The code of the button that you pressed last:</p>
+  <p class="d95-row" id="asks">
+    <button data-ask="info">Information</button>
+    <button data-ask="question">Question</button>
+    <button data-ask="warning">Warning</button>
+    <button data-ask="error">Error</button>
+  </p>
+  <pre class="d95-paper demo-code" id="ask-code" tabindex="0" aria-label="Code of the dialog"></pre>
+  <p>Answer: <output id="answer">none yet</output></p>
+</section>
+
+<section class="d95-window" id="film" data-x="330" data-y="196" data-w="500">
+  <h2><img src="icons/player-16.png" alt="">spheres.mp4</h2>
+  <figure class="d95-player">
+    <video src="demo/media/spheres.mp4" poster="demo/media/spheres.webp" width="960" height="540"
+      controls playsinline muted loop preload="metadata" data-silent data-autoplay aria-label="A camera flies around chrome balls on a chessboard"></video>
+  </figure>
+</section>
+
+<section class="d95-window" id="photos" data-closed data-x="200" data-y="30" data-w="640">
+  <h2><img src="icons/photos-16.png" alt="">Photos</h2>
+  <div data-sample="A click opens the large picture in a window, the arrow keys go on">
+    <ul class="d95-photos" data-label="Chrome balls">
+      <li><a href="demo/media/noon.webp"><img src="demo/media/noon-small.webp" width="400" height="300" alt="Chrome balls at noon"></a></li>
+      <li><a href="demo/media/evening.webp"><img src="demo/media/evening-small.webp" width="400" height="300" alt="Chrome balls in the evening"></a></li>
+      <li><a href="demo/media/night.webp"><img src="demo/media/night-small.webp" width="400" height="300" alt="Chrome balls at night"></a></li>
+      <li><a href="demo/media/teal.webp"><img src="demo/media/teal-small.webp" width="400" height="300" alt="Chrome balls on a teal chessboard"></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="d95-window" id="colours" data-closed data-x="300" data-y="50" data-w="430">
+  <h2><img src="icons/paint-16.png" alt="">Colours</h2>
+  <p>Five schemes. Without a choice the desktop follows the light or dark mode of the system.</p>
+  <div class="demo-schemes" id="schemes"></div>
+  <pre class="d95-paper demo-code" id="scheme-code" tabindex="0" aria-label="Code of the scheme"></pre>
+</section>
+
+<section class="d95-window" id="keys" data-closed data-x="320" data-y="36" data-w="460">
+  <h2><img src="icons/joystick-16.png" alt="">Keyboard</h2>
+  <div class="d95-paper">
+    <table class="d95-table">
+      <thead><tr><th>Where</th><th>Keys</th></tr></thead>
+      <tbody>
+        <tr><td>everywhere</td><td><kbd>F6</kbd> next window, <kbd>Shift</kbd> <kbd>F6</kbd> the one before</td></tr>
+        <tr><td>shortcuts</td><td>arrow keys, letters, <kbd>Enter</kbd> opens</td></tr>
+        <tr><td>picture in the title bar</td><td><kbd>Enter</kbd> opens the menu: move, size, close</td></tr>
+        <tr><td>move and size</td><td>arrow keys, with <kbd>Shift</kbd> 1 pixel, <kbd>Enter</kbd> keeps, <kbd>Esc</kbd> takes it back</td></tr>
+        <tr><td>menus</td><td>arrow keys, letters, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Esc</kbd></td></tr>
+        <tr><td>tabs</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd></td></tr>
+        <tr><td>lists</td><td>arrow keys, letters, <kbd>PgUp</kbd>, <kbd>PgDn</kbd>, <kbd>Enter</kbd> picks</td></tr>
+        <tr><td>photos</td><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Esc</kbd> closes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="d95-window" id="welcome" data-x="104" data-y="20" data-w="420" data-flush>
+  <h2><img src="icons/notepad-16.png" alt="">readme.txt</h2>
+  <div class="d95-paper d95-read">
+    <h1>desktop95-web</h1>
+    <p>One CSS file, one JavaScript file, no framework, no build. Every window here is a section of plain HTML, every part shows its code.</p>
+    <ul>
+      <li><a href="hello.html">A first window in 19 lines</a></li>
+      <li><a href="examples/portfolio.html">A portfolio in 40 lines</a></li>
+      <li><a href="examples/page.html">A long page, every window is a section</a></li>
+      <li><a href="demo/accessibility.html">Contrast, keyboard, screen reader</a></li>
+    </ul>
+  </div>
+</section>
+
+<nav class="d95-taskbar">
+  <ul class="d95-start" data-side="desktop95" data-icon="icons/window-16.png">
+    <li><button><img src="icons/folder.png" alt="">Parts</button>
+      <ul>
+        <li><a href="#controls"><img src="icons/window-16.png" alt="">Buttons and fields</a></li>
+        <li><a href="#menus"><img src="icons/term-16.png" alt="">Menus</a></li>
+        <li><a href="#lists"><img src="icons/tree-16.png" alt="">Lists</a></li>
+        <li><a href="#tabs"><img src="icons/folder-16.png" alt="">Tabs</a></li>
+        <li><a href="#dialogs"><img src="icons/question-16.png" alt="">Dialogs</a></li>
+        <li><a href="#film"><img src="icons/player-16.png" alt="">Film</a></li>
+        <li><a href="#photos"><img src="icons/photos-16.png" alt="">Photos</a></li>
+      </ul>
+    </li>
+    <li><button><img src="icons/globe.png" alt="">Examples</button>
+      <ul>
+        <li><a href="hello.html">First window</a></li>
+        <li><a href="examples/portfolio.html">Portfolio</a></li>
+        <li><a href="examples/page.html">Long page</a></li>
+      </ul>
+    </li>
+    <li><button><img src="icons/paint.png" alt="">Colours</button>
+      <ul id="scheme-menu"></ul>
+    </li>
+    <li><button aria-checked="true" id="pixel">Pixel letters</button></li>
+    <li><a href="#keys"><img src="icons/joystick.png" alt="">Keyboard</a></li>
+    <li><hr></li>
+    <li><button id="off"><img src="icons/power.png" alt="">Close everything</button></li>
+  </ul>
+  <div class="d95-tray"><time class="d95-clock"></time></div>
+</nav>
+
+</body>
+</html>

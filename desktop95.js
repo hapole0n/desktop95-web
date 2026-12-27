@@ -1,66 +1,86 @@
 /* desktop95-web 0.1.0, MIT licence, https://github.com/hapole0n/desktop95-web
-   Windows, taskbar, menus, tabs, lists and dialogs for desktop95.css. No dependency.
+   Windows, taskbar, menus, tabs, lists, dialogs, films and photos for desktop95.css. No dependency.
    A classic script on purpose: <script defer src="desktop95.js"> also works when the page is opened with a double click.
-   For import use desktop95.mjs. Everything public is in the global object Desktop95. */
+   For import there is desktop95.mjs. Everything public is in the global object Desktop95, see the end of the file.
+
+   words and small helpers   menus   tabs, lists, tooltips   frame of a window   window of a desktop   desktop
+   section of a page   page   questions   films and photos   start */
 (() => {
 "use strict";
-const WORDS = {
-  en: { taskbar: "Taskbar", start: "Start", menu: "Window menu", restore: "Restore", move: "Move", size: "Size", minimise: "Minimise", maximise: "Maximise", close: "Close", opened: "opened", closed: "closed", minimised: "minimised",
-    keys: "Arrow keys move, with Shift in small steps. Enter keeps, Escape takes it back.", ok: "OK", open: "Open windows" },
-  pl: { taskbar: "Pasek zadań", start: "Start", menu: "Menu okna", restore: "Przywróć", move: "Przenieś", size: "Zmień rozmiar", minimise: "Minimalizuj", maximise: "Maksymalizuj", close: "Zamknij", opened: "otwarte", closed: "zamknięte", minimised: "zminimalizowane",
-    keys: "Strzałki przesuwają, z klawiszem Shift o mały krok. Enter zatwierdza, Escape cofa.", ok: "OK", open: "Otwarte okna" },
-};
-const word = (node, key) => (WORDS[(node.closest("[lang]")?.lang || "en").slice(0, 2)] || WORDS.en)[key] ?? WORDS.en[key];
+if (globalThis.Desktop95) return;
 
-/* ---------- small helpers ---------- */
+/* ---------- words and small helpers ---------- */
+/** The language comes from the nearest lang attribute. More languages: Desktop95.words.de = { ... }, missing words are English. */
+const WORDS = {
+  en: {
+    taskbar: "Taskbar", windows: "Open windows", sections: "Sections", start: "Start", menu: "Window menu", restore: "Restore", move: "Move", size: "Size", minimize: "Minimize", maximize: "Maximize", close: "Close",
+    closed: "closed", minimized: "minimized", steer: "Arrow keys, with Shift in small steps. Enter keeps, Escape takes it back.", ok: "OK",
+    play: "Play", pause: "Pause", stop: "Back to the beginning", sound: "Sound", full: "Full screen", position: "Position", previous: "Previous picture", next: "Next picture", of: "of",
+  },
+  pl: {
+    taskbar: "Pasek zadań", windows: "Otwarte okna", sections: "Sekcje", start: "Start", menu: "Menu okna", restore: "Przywróć", move: "Przenieś", size: "Rozmiar", minimize: "Minimalizuj", maximize: "Maksymalizuj", close: "Zamknij",
+    closed: "zamknięte", minimized: "zminimalizowane", steer: "Strzałki, z klawiszem Shift o mały krok. Enter zatwierdza, Escape cofa.", ok: "OK",
+    play: "Odtwórz", pause: "Pauza", stop: "Do początku", sound: "Dźwięk", full: "Pełny ekran", position: "Pozycja", previous: "Poprzednie zdjęcie", next: "Następne zdjęcie", of: "z",
+  },
+};
+const word = (node, key) => (WORDS[(node.closest("[lang]")?.lang || "en").slice(0, 2)] ?? WORDS.en)[key] ?? WORDS.en[key];
+
+/** make("button", { class: "x", onclick: f }, "text") */
 const make = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;
     if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
   }
-  n.append(...kids.flat().filter((x) => x !== undefined && x !== null));
+  n.append(...kids.flat().filter((x) => x !== undefined && x !== null && x !== false));
   return n;
 };
 let count = 0;
-const idOf = (node, word = "d95") => (node.id ||= `${word}-${++count}`);
+const idOf = (node, name = "d95") => (node.id ||= `${name}-${++count}`);
 const within = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const svg = (w, h, inner) => { const t = document.createElement("template"); t.innerHTML = `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${inner}</svg>`; return t.content.firstChild; };
-const picture = (src) => src && make("img", { src, alt: "", draggable: "false" });
+const HEADING = ":scope > :is(h1, h2, h3)";
+
+/** Signs on the buttons, 16 x 14 pixels. */
 const SIGNS = {
-  window: "M1 1h14v12H1zM2 4v8h12V4z",
-  minimise: "M4 9h6v2H4z", maximise: "M3 2h9v9H3zM4 4v6h7V4z", restore: "M5 2h6v6H9v3H3V5h2zM6 4v1h3v2h1V4zM4 7v3h4V7z",
+  window: "M1 1h14v12H1zM2 4v8h12V4z", minimize: "M4 9h6v2H4z", maximize: "M3 2h9v9H3zM4 4v6h7V4z", restore: "M5 2h6v6H9v3H3V5h2zM6 4v1h3v2h1V4zM4 7v3h4V7z",
   close: "M4 3h2v1h1v1h1V4h1V3h2v1h-1v1H9v1H8v1h1v1h1v1h1v1H9V9H8V8H7v1H6v1H4V9h1V8h1V7h1V6H6V5H5V4H4z",
+  play: "M5 2h1v1h1v1h1v1h1v1h1v2H9v1H8v1H7v1H6v1H5z", pause: "M4 3h3v8H4zM9 3h3v8H9z", stop: "M4 3h2v8H4zM11 3h1v8h-1v-1h-1V9H9V8H8V6h1V5h1V4h1z",
+  sound: "M3 5h2V4h1V3h1V2h1v10H7v-1H6v-1H5V9H3zM10 5h1v4h-1zM12 3h1v8h-1z", mute: "M3 5h2V4h1V3h1V2h1v10H7v-1H6v-1H5V9H3zM10 5h1v1h1v1h1V6h1V5h1v1h-1v1h-1v1h1v1h1v1h-1V9h-1V8h-1v1h-1v1h-1V9h1V8h1V7h-1V6h-1z",
+  full: "M2 2h4v1H3v3H2zM10 2h4v4h-1V3h-3zM2 8h1v3h3v1H2zM13 8h1v4h-4v-1h3z", previous: "M10 3v8H9v-1H8V9H7V8H6V6h1V5h1V4h1V3z", next: "M6 3h1v1h1v1h1v1h1v2H9v1H8v1H7v1H6z",
 };
 const sign = (name) => svg(16, 14, `<path fill="currentColor" fill-rule="evenodd" d="${SIGNS[name]}"/>`);
-const disc = (fill, inner) => `<circle cx="16" cy="16" r="14.5" fill="#000"/><circle cx="16" cy="16" r="13.5" fill="${fill}"/>${inner}`;
-const ASK = {
-  info: disc("#fff", '<path fill="#000080" d="M14 7h4v4h-4zM12 13h6v9h2v3h-8v-3h2v-6h-2z"/>'),
-  question: disc("#fff", '<path fill="#000080" d="M12 7h8v2h2v6h-2v2h-2v3h-4v-5h2v-2h2v-3h-4v3h-4V9h2zM14 22h4v4h-4z"/>'),
-  error: disc("#c01010", '<path fill="#fff" d="M9 9h4v2h2v2h2v-2h2V9h4v4h-2v2h-2v2h2v2h2v4h-4v-2h-2v-2h-2v2h-2v2H9v-4h2v-2h2v-2h-2v-2H9z"/>'),
-  warning: '<path d="M15 1h2l14 27v2H1v-2z"/><path fill="#ffd21e" d="M15.500 4h1L29 28H3z"/><path d="M14 11h4v10h-4zM14 23h4v3h-4z"/>',
-};
+/** The three ridges in the corner of a window with a status bar. */
+const ridges = () => svg(12, 12, [0, 4, 8].map((k) => [[0, "hilight"], [1, "shadow"], [2, "shadow"]].map(([d, c]) => {
+  let p = "";
+  for (let x = k + d; x < 12; x++) p += `M${x} ${11 - x + k + d}h1v1h-1z`;
+  return `<path style="fill:var(--d95-${c})" d="${p}"/>`;
+}).join("")).join(""));
+const button = (home, name, onclick, props = {}) => make("button", { type: "button", "aria-label": word(home, name), "data-do": name, onclick, ...props }, sign(name));
+const change = (b, name) => { b.setAttribute("aria-label", word(b, name)); b.replaceChildren(sign(name)); };
 
-/** The next item of a list whose text begins with this letter. */
+/** The next element whose text begins with this letter. */
 const letter = (items, from, key) => {
   if (key.length !== 1 || key === " ") return undefined;
-  const order = [...items.slice(from + 1), ...items.slice(0, from + 1)];
-  return order.find((n) => n.textContent.trim().toLowerCase().startsWith(key.toLowerCase()));
+  return [...items.slice(from + 1), ...items.slice(0, from + 1)].find((n) => n.textContent.trim().toLowerCase().startsWith(key.toLowerCase()));
 };
+const plain = (e) => !e.ctrlKey && !e.altKey && !e.metaKey;
 
-/* ---------- menus: one piece of code for the menu bar, the start menu and the window menu ---------- */
-const itemsOf = (ul) => [...ul.children].map((li) => li.firstElementChild).filter((n) => n?.matches("button, a") && !n.hidden);
+/* ---------- menus: one piece of code for the menu bar, the start menu and the menu of a window ---------- */
+const itemsOf = (ul) => [...ul.children].map((li) => li.firstElementChild).filter((n) => n?.matches("button, a"));
 const subOf = (item) => (item.nextElementSibling?.tagName === "UL" ? item.nextElementSibling : null);
+
 class Menu {
-  /** popup: function that hides the whole menu. Without it the first level is a bar that stays. */
-  constructor(ul, popup) {
-    Object.assign(this, { ul, popup, bar: !popup });
+  /** hide: a function that hides the whole menu. Without it the first level is a bar that stays. */
+  constructor(ul, hide) {
+    Object.assign(this, { ul, hide, bar: !hide });
     this.roles(ul, this.bar ? "menubar" : "menu");
     if (this.bar) itemsOf(ul)[0]?.setAttribute("tabindex", "0");
     ul.addEventListener("keydown", (e) => this.key(e));
     ul.addEventListener("click", (e) => this.click(e), true);
     ul.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") this.hover(e.target.closest("[role^=menuitem]")); });
+    ul.addEventListener("focusin", (e) => { if (!ul.contains(e.relatedTarget)) this.before = e.relatedTarget; });
     ul.addEventListener("focusout", (e) => { if (!ul.contains(e.relatedTarget)) this.shut(false); });
   }
 
@@ -83,14 +103,15 @@ class Menu {
   }
 
   open(item, first) {
-    const li = item.parentElement, sub = subOf(item);
+    const li = item.parentElement, sub = subOf(item), beside = this.level(item) === "menu";
     this.closeIn(li.parentElement);
+    li.classList.remove("to-left", "to-top");
     li.classList.add("is-open");
     item.setAttribute("aria-expanded", "true");
-    li.classList.remove("to-left", "to-top");
-    const box = sub.getBoundingClientRect(), room = (li.closest(".d95-desktop") || document.documentElement).getBoundingClientRect();
-    li.classList.toggle("to-left", box.right > room.right && this.level(item) === "menu");
-    li.classList.toggle("to-top", box.bottom > room.bottom && this.level(item) === "menu");
+    sub.style.left = "";
+    const box = sub.getBoundingClientRect(), room = li.closest(".d95-desktop")?.getBoundingClientRect() ?? { right: innerWidth, bottom: innerHeight }, over = box.right - room.right;
+    if (beside) { li.classList.toggle("to-left", over > 0); li.classList.toggle("to-top", box.bottom > room.bottom); }
+    else if (over > 0) sub.style.left = `${-Math.ceil(over / (box.width / sub.offsetWidth))}px`;
     if (first) itemsOf(sub)[0]?.focus();
   }
 
@@ -98,12 +119,16 @@ class Menu {
     for (const li of ul.querySelectorAll(".is-open")) { li.classList.remove("is-open"); li.firstElementChild.setAttribute("aria-expanded", "false"); }
   }
 
-  /** back: the focus returns to where it was. */
-  shut(back = true) { this.closeIn(this.ul); this.popup?.(back); }
+  /** back: the focus returns to where it was before the menu. */
+  shut(back = true) {
+    this.closeIn(this.ul);
+    if (this.hide) this.hide(back); else if (back) { if (this.before?.isConnected) this.before.focus({ preventScroll: true }); else document.activeElement?.blur(); }
+  }
+
   level(item) { return item.closest("ul").getAttribute("role"); }
 
   hover(item) {
-    if (!item || item === document.activeElement || (this.bar && this.level(item) === "menubar" && !this.ul.querySelector(".is-open"))) return;
+    if (!item || item === document.activeElement || (this.level(item) === "menubar" && !this.ul.querySelector(".is-open"))) return;
     item.focus({ preventScroll: true });
     if (subOf(item)) this.open(item); else this.closeIn(item.closest("ul"));
   }
@@ -112,38 +137,76 @@ class Menu {
     const item = e.target.closest("[role^=menuitem]");
     if (!item) return;
     if (item.getAttribute("aria-disabled") === "true") { e.preventDefault(); e.stopPropagation(); return; }
-    if (subOf(item)) { if (item.parentElement.classList.contains("is-open") && e.detail) this.closeIn(item.closest("ul")); else this.open(item, !e.detail); return; }
+    if (subOf(item)) {
+      if (this.level(item) === "menubar" && e.detail && item.parentElement.classList.contains("is-open")) this.closeIn(this.ul); else this.open(item, !e.detail);
+      return;
+    }
     if (item.getAttribute("role") === "menuitemcheckbox") item.setAttribute("aria-checked", String(item.getAttribute("aria-checked") !== "true"));
     if (item.dataset.group) for (const n of this.ul.querySelectorAll("[data-group]")) if (n.dataset.group === item.dataset.group) n.setAttribute("aria-checked", String(n === item));
-    if (this.bar) document.activeElement?.blur?.();
     this.shut(); // first the menu goes away and the focus returns, then the listener of the page runs
   }
 
   key(e) {
     const item = e.target.closest("[role^=menuitem]");
-    if (!item || e.ctrlKey || e.metaKey || e.altKey) return;
-    const ul = item.closest("ul"), flat = ul.getAttribute("role") === "menubar", list = itemsOf(ul), i = list.indexOf(item), above = ul.parentElement.firstElementChild, first = ul === this.ul;
-    const go = (n) => { if (!n) return; if (flat) list.forEach((x) => { x.tabIndex = x === n ? 0 : -1; }); const was = flat && ul.querySelector(".is-open"); n.focus(); if (was && subOf(n)) this.open(n); };
-    const beside = (step) => { const bar = itemsOf(this.ul), at = bar.findIndex((n) => n.parentElement.contains(item)), n = bar[(at + step + bar.length) % bar.length]; bar.forEach((x) => { x.tabIndex = x === n ? 0 : -1; }); n.focus(); if (subOf(n)) this.open(n, true); };
-    const next = list[(i + 1) % list.length], before = list[(i - 1 + list.length) % list.length];
+    if (!item || !plain(e)) return;
+    const ul = item.closest("ul"), flat = this.level(item) === "menubar", list = itemsOf(ul), i = list.indexOf(item), above = ul.parentElement.firstElementChild, first = ul === this.ul;
+    const at = (step) => list[(i + step + list.length) % list.length];
+    const go = (n) => {
+      const was = flat && ul.querySelector(".is-open");
+      if (flat) for (const x of list) x.tabIndex = x === n ? 0 : -1;
+      n.focus();
+      if (was && subOf(n)) this.open(n);
+    };
+    const neighbour = (step) => { // from an open menu to the next one of the bar
+      const bar = itemsOf(this.ul), n = bar[(bar.findIndex((x) => x.parentElement.contains(item)) + step + bar.length) % bar.length];
+      for (const x of bar) x.tabIndex = x === n ? 0 : -1;
+      if (subOf(n)) this.open(n, true); else { this.closeIn(this.ul); n.focus(); }
+    };
+    const up = () => { this.closeIn(above.closest("ul")); above.focus(); };
     const act = {
-      ArrowDown: () => (flat ? subOf(item) && this.open(item, true) : go(next)), ArrowUp: () => (flat ? 0 : go(before)),
-      ArrowRight: () => (flat ? go(next) : subOf(item) ? this.open(item, true) : this.bar && beside(1)),
-      ArrowLeft: () => (flat ? go(before) : first ? 0 : above.closest("ul").getAttribute("role") === "menubar" ? beside(-1) : (this.closeIn(above.closest("ul")), above.focus())),
-      Home: () => go(list[0]), End: () => go(list.at(-1)),
-      Escape: () => { if (first) this.shut(); else { this.closeIn(above.closest("ul")); above.focus(); } },
-      " ": () => item.click(),
+      ArrowDown: () => (flat ? subOf(item) && this.open(item, true) : go(at(1))),
+      ArrowUp: () => (flat ? 0 : go(at(-1))),
+      ArrowRight: () => (flat ? go(at(1)) : subOf(item) ? this.open(item, true) : this.bar && neighbour(1)),
+      ArrowLeft: () => (flat ? go(at(-1)) : first ? 0 : this.level(above) === "menubar" ? neighbour(-1) : up()),
+      Home: () => go(list[0]), End: () => go(list.at(-1)), " ": () => item.click(),
+      Escape: () => (first ? this.shut() : up()),
     }[e.key];
-    if (act) act();
-    else { const n = letter(list, i, e.key); if (!n) return; go(n); }
+    if (act) act(); else { const n = letter(list, i, e.key); if (!n) return; go(n); }
     e.preventDefault();
     e.stopPropagation();
   }
 }
 
-/* ---------- tabs and lists ---------- */
+/** A menu that opens and closes: gives a function that shows it. opener() is the button it belongs to. */
+function popup(ul, opener) {
+  const hide = (back) => { if (ul.hidden) return; ul.hidden = true; opener().setAttribute("aria-expanded", "false"); if (back) opener().focus({ preventScroll: true }); };
+  const menu = new Menu(ul, hide);
+  document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target) && !opener()?.contains(e.target)) hide(false); });
+  ul.classList.add("d95-menu");
+  ul.hidden = true;
+  return () => { if (!ul.hidden) { menu.shut(); return; } ul.hidden = false; opener().setAttribute("aria-expanded", "true"); itemsOf(ul)[0]?.focus({ preventScroll: true }); };
+}
+
+/** The start button and the clock. */
+function taskbar(bar) {
+  const ul = bar.querySelector(":scope > .d95-start");
+  if (ul) {
+    const text = ul.dataset.label || word(bar, "start"), go = make("button", { type: "button", class: "d95-go", "aria-haspopup": "menu", "aria-expanded": "false" }, ul.dataset.icon && make("img", { src: ul.dataset.icon, alt: "" }), text);
+    ul.setAttribute("aria-label", text);
+    bar.prepend(go);
+    go.addEventListener("click", popup(ul, () => go));
+  }
+  const clocks = bar.querySelectorAll(".d95-clock"), tick = () => {
+    const d = new Date(), time = [d.getHours(), d.getMinutes()].map((n) => String(n).padStart(2, "0")).join(":");
+    for (const c of clocks) c.textContent = time;
+    setTimeout(tick, 60000 - (d % 60000));
+  };
+  if (clocks.length) tick();
+}
+
+/* ---------- tabs, lists, tooltips ---------- */
 function tabs(box) {
-  const panels = [...box.children].filter((n) => n.dataset.tab !== undefined), bar = make("div", { role: "tablist", "aria-label": box.dataset.label || box.getAttribute("aria-label") });
+  const panels = [...box.children].filter((n) => n.dataset.tab !== undefined), bar = make("div", { role: "tablist", "aria-label": box.dataset.label });
   const show = (i, focus) => panels.forEach((p, k) => {
     const on = k === i, t = bar.children[k];
     p.hidden = !on;
@@ -160,7 +223,7 @@ function tabs(box) {
   });
   bar.addEventListener("keydown", (e) => {
     const i = [...bar.children].indexOf(document.activeElement), n = panels.length, to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
-    if (to === undefined) return;
+    if (to === undefined || !plain(e)) return;
     e.preventDefault();
     show((to + n) % n, true);
   });
@@ -168,14 +231,12 @@ function tabs(box) {
   show(Math.max(0, panels.findIndex((p) => p.hasAttribute("data-selected"))));
 }
 
+/** One choice of many. Events: change, and d95:pick after Enter or a double click. The value is in data-value of the list. */
 function list(ul) {
-  const items = () => [...ul.children];
-  ul.setAttribute("role", "listbox");
-  ul.tabIndex = 0;
-  if (ul.dataset.label) ul.setAttribute("aria-label", ul.dataset.label);
+  const items = () => [...ul.children], now = () => items().findIndex((n) => n.classList.contains("is-current"));
   const choose = (li, tell = true) => {
-    if (!li) return;
     for (const n of items()) { n.setAttribute("role", "option"); n.setAttribute("aria-selected", String(n === li)); n.classList.toggle("is-current", n === li); }
+    if (!li) return;
     ul.setAttribute("aria-activedescendant", idOf(li, "option"));
     ul.dataset.value = li.dataset.value ?? li.textContent.trim();
     if (!tell) return;
@@ -183,262 +244,288 @@ function list(ul) {
     if (a.top < b.top) ul.scrollTop -= (b.top - a.top) / k + 2; else if (a.bottom > b.bottom) ul.scrollTop += (a.bottom - b.bottom) / k + 2;
     ul.dispatchEvent(new Event("change", { bubbles: true }));
   };
-  for (const n of items()) { n.setAttribute("role", "option"); n.setAttribute("aria-selected", "false"); }
-  const marked = items().find((n) => n.hasAttribute("data-selected"));
-  if (marked) choose(marked, false);
-  const now = () => items().findIndex((n) => n.classList.contains("is-current"));
   const pick = () => ul.dispatchEvent(new CustomEvent("d95:pick", { bubbles: true, detail: ul.dataset.value }));
-  ul.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li && li.parentElement === ul) choose(li); });
+  ul.setAttribute("role", "listbox");
+  if (ul.dataset.label) ul.setAttribute("aria-label", ul.dataset.label);
+  ul.tabIndex = 0;
+  choose(items().find((n) => n.hasAttribute("data-selected")), false);
+  ul.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li?.parentElement === ul) choose(li); });
   ul.addEventListener("dblclick", pick);
   ul.addEventListener("keydown", (e) => {
     const all = items(), i = now(), page = Math.max(1, Math.floor(ul.clientHeight / (all[0]?.offsetHeight || 18)) - 1);
+    if (!plain(e)) return;
     if (e.key === "Enter" && i >= 0) { pick(); return; }
     const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1, PageDown: i + page, PageUp: i - page }[e.key];
     const li = to === undefined ? letter(all, i, e.key) : all[within(to, 0, all.length - 1)];
-    if (!li || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!li) return;
     e.preventDefault();
     choose(li);
   });
 }
 
-/** Gives roles and keys to the widgets inside a node. Call it for parts of the page that you add later. */
-function upgrade(root) {
-  const each = (css, fn) => { for (const n of [...(root.matches?.(css) ? [root] : []), ...root.querySelectorAll(css)]) if (!n.d95) { n.d95 = true; fn(n); } };
-  each(".d95-tabs", tabs);
-  each(".d95-list", list);
-  each(".d95-menubar", (ul) => { const m = new Menu(ul); document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target)) m.shut(); }); });
-  return root;
-}
-
-/* ---------- tooltips: data-tip="text", with the mouse and with the keyboard ---------- */
+/** data-tip="text": with the mouse after half a second, with the keyboard at once. Escape takes it away. */
 let tip, tipOf, tipTimer;
 function hideTip() { clearTimeout(tipTimer); tip?.remove(); tipOf?.removeAttribute("aria-describedby"); tip = tipOf = undefined; }
 function showTip(node) {
   if (tipOf === node) return;
   hideTip();
-  const home = node.closest("dialog") || node.closest(".d95-desktop") || node.closest(".d95");
+  const home = node.closest("dialog") || node.closest(".d95-desktop, .d95-page") || node.closest(".d95");
   if (!home) return;
   tipOf = node;
   tip = make("div", { class: "d95-tip", role: "tooltip" }, node.dataset.tip);
   home.append(tip);
   node.setAttribute("aria-describedby", idOf(tip, "tip"));
-  const a = node.getBoundingClientRect(), r = home.getBoundingClientRect(), k = r.width / home.offsetWidth || 1, y = (a.bottom - r.top) / k + home.scrollTop + 1;
+  const a = node.getBoundingClientRect(), r = home.getBoundingClientRect(), k = r.width / home.offsetWidth || 1, h = tip.offsetHeight * k;
   tip.style.left = within((a.left - r.left) / k + 6, 0, home.clientWidth - tip.offsetWidth - 2) + "px";
-  tip.style.top = (y + tip.offsetHeight > home.clientHeight ? (a.top - r.top) / k + home.scrollTop - tip.offsetHeight - 1 : y) + "px";
+  tip.style.top = ((a.bottom + h + 2 > Math.min(innerHeight, r.bottom) ? a.top - h - 1 : a.bottom + 1) - r.top) / k + home.scrollTop + "px";
 }
 document.addEventListener("pointerover", (e) => {
-  const n = e.target.closest?.("[data-tip]");
-  if (tip?.contains(e.target)) { clearTimeout(tipTimer); return; }
   clearTimeout(tipTimer);
+  if (tip?.contains(e.target)) return;
+  const n = e.target.closest?.("[data-tip]");
   if (n && e.pointerType === "mouse") tipTimer = setTimeout(showTip, 500, n); else if (tip) tipTimer = setTimeout(hideTip, 150);
 });
 document.addEventListener("focusin", (e) => { if (e.target.matches("[data-tip]:focus-visible")) showTip(e.target); else hideTip(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 document.addEventListener("pointerdown", hideTip);
 
-/* ---------- windows ---------- */
-class Win {
-  constructor(desk, node) {
-    Object.assign(this, { desk, node, id: idOf(node, "window"), state: "closed", max: false, fixed: node.hasAttribute("data-fixed") });
-    const d = node.dataset, h2 = node.querySelector(":scope > h2") || make("h2", {}, d.title || this.id), w = (k) => word(desk.root, k), dialog = node.tagName === "DIALOG";
-    this.heading = h2;
-    this.icon = d.icon;
-    this.box = { x: +d.x, y: +d.y, w: +d.w || undefined, h: +d.h || undefined };
-    for (const k of ["x", "y"]) if (d[k] === undefined) this.box[k] = undefined;
-    const button = (name, fn) => make("button", { type: "button", "aria-label": w(name), "data-do": name, onclick: fn }, sign(name));
-    this.head = make("header", { class: "d95-title" });
-    if (!dialog) {
-      this.sys = make("button", { type: "button", class: "d95-sys", "aria-label": w("menu"), "aria-haspopup": "menu", "aria-expanded": "false", onclick: () => desk.windowMenu(this) }, picture(this.icon) || sign("window"));
-      this.head.append(this.sys);
+/* ---------- frame: what the windows of a desktop, the sections of a page and the dialogs have in common ---------- */
+class Frame {
+  constructor(home, node, buttons, sys) {
+    Object.assign(this, { home, node, max: false, id: idOf(node, "window"), heading: node.querySelector(HEADING) || make("h2", {}, node.id) });
+    const picture = this.heading.querySelector("img"), b = this.buttons = {}, title = idOf(this.heading, "title");
+    this.icon = picture?.getAttribute("src");
+    if (picture) Object.assign(picture, { alt: "", draggable: false });
+    for (const [name, act] of Object.entries(buttons)) { b[name] = button(home, name, act, { id: `${this.id}-${name}` }); b[name].setAttribute("aria-labelledby", `${b[name].id} ${title}`); } // "Close hello.txt"
+    if (sys) this.sys = make("button", { type: "button", class: "d95-sys", id: `${this.id}-menu`, "aria-label": word(home, "menu"), "aria-labelledby": `${this.id}-menu ${title}`, "aria-haspopup": "menu", "aria-expanded": "false" }, picture || sign("window"));
+    this.head = make("header", { class: "d95-title" }, this.sys || picture, this.heading, make("span", { class: "d95-buttons" }, Object.values(b)));
+    const kids = [...node.childNodes].filter((n) => n !== this.heading), part = (css) => kids.filter((n) => n.matches?.(css));
+    this.body = part(".d95-body")[0];
+    if (this.body) node.prepend(this.head); // nothing of the content moves: films, frames and the place of the page stay as they are
+    else {
+      const top = part(".d95-menubar, .d95-toolbar"), end = part(".d95-status");
+      this.body = make("div", { class: "d95-body" }, kids.filter((n) => !top.includes(n) && !end.includes(n)));
+      node.replaceChildren(this.head, ...top, this.body, ...end);
     }
-    this.head.append(h2);
-    if (!dialog) this.head.append(button("minimise", () => this.minimise()));
-    if (!dialog && !this.fixed) this.head.append(this.big = button("maximise", () => this.maximise()));
-    this.head.append(button("close", () => this.close()));
-    const own = [...node.childNodes].filter((n) => n !== h2), bars = own.filter((n) => n.matches?.(".d95-menubar")), status = own.filter((n) => n.matches?.(".d95-status"));
-    this.body = make("div", { class: "d95-body" }, own.filter((n) => !bars.includes(n) && !status.includes(n)));
-    node.replaceChildren(this.head, ...bars, this.body, ...status, ...["e", "s", "se"].map((way) => make("span", { class: "d95-grip", "data-way": way })));
     node.classList.add("d95-window");
-    node.setAttribute("aria-labelledby", idOf(h2, "title"));
-    if (!dialog) { node.setAttribute("role", "region"); node.tabIndex = -1; }
+    node.setAttribute("aria-labelledby", title);
+    if (node.tagName !== "DIALOG") { node.setAttribute("role", "region"); node.tabIndex = -1; }
     upgrade(node);
-    this.head.addEventListener("dblclick", (e) => { if (!e.target.closest("button") && !dialog && !this.fixed) this.maximise(); });
-    if (dialog) return void this.dragDialog();
-    this.drag(this.head, (s, dx, dy) => this.place({ x: s.x + dx, y: s.y + dy }));
-    for (const g of node.querySelectorAll(":scope > .d95-grip")) this.drag(g, (s, dx, dy) => this.place({ ...(g.dataset.way.includes("e") && { w: s.w + dx }), ...(g.dataset.way.includes("s") && { h: s.h + dy }) }));
-    node.addEventListener("pointerdown", () => { if (desk.active !== this) desk.activate(this); }, true);
-    node.addEventListener("focusin", () => { if (desk.active !== this) desk.activate(this); });
   }
 
   get title() { return this.heading.textContent; }
   set title(text) { this.heading.textContent = text; if (this.task) this.task.lastChild.textContent = text; }
+  tell(name, cancelable = false) { return this.node.dispatchEvent(new CustomEvent("d95:" + name, { bubbles: true, cancelable, detail: this })); }
+
+  /** A part that scrolls has to be reachable with Tab. */
+  overflow() {
+    const b = this.body, long = getComputedStyle(b).overflowY !== "visible" && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1);
+    if (long === this.long) return;
+    this.long = long;
+    if (long) { b.tabIndex = 0; b.setAttribute("role", "group"); b.setAttribute("aria-labelledby", this.heading.id); } else for (const a of ["tabindex", "role", "aria-labelledby"]) b.removeAttribute(a);
+  }
+}
+
+/* ---------- window of a desktop ---------- */
+class Win extends Frame {
+  constructor(home, node) {
+    const dialog = node.tagName === "DIALOG", fixed = node.hasAttribute("data-fixed"), d = node.dataset, n = (k) => (d[k] === undefined ? undefined : +d[k]);
+    super(home, node, { ...(!dialog && { minimize: () => this.minimize() }), ...(!dialog && !fixed && { maximize: () => this.maximize() }), close: () => this.close() }, !dialog);
+    Object.assign(this, { fixed, dialog, state: "closed", box: { x: n("x"), y: n("y"), w: n("w"), h: n("h") } });
+    this.drag(this.head, (s, dx, dy) => ({ x: s.x + dx, y: s.y + dy }));
+    if (dialog) return;
+    for (const way of ["e", "s", "se"]) {
+      const g = make("span", { class: "d95-grip", "data-way": way }, way === "se" && ridges());
+      node.append(g);
+      this.drag(g, (s, dx, dy) => ({ ...(way.includes("e") && { w: s.w + dx }), ...(way.includes("s") && { h: s.h + dy }) }));
+    }
+    this.sys.addEventListener("click", () => home.windowMenu(this));
+    this.sys.addEventListener("dblclick", () => this.close());
+    this.head.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) this.maximize(); });
+    node.addEventListener("pointerdown", () => { if (home.active !== this) home.activate(this); }, true);
+    node.addEventListener("focusin", () => { if (home.active !== this) home.activate(this); });
+  }
 
   size() { const n = this.node; return { x: this.box.x ?? n.offsetLeft, y: this.box.y ?? n.offsetTop, w: n.offsetWidth, h: n.offsetHeight }; }
 
-  /** Moves or resizes. The title always stays inside the desktop. */
-  place(change = {}) {
-    const { area } = this.desk, W = area.offsetWidth, H = area.offsetHeight, b = Object.assign(this.box, change);
+  /** The box after a change. The title bar always stays within reach. */
+  fit(step) {
+    const { offsetWidth: W, offsetHeight: H } = this.home.area, b = { ...this.box, ...step };
     if (b.w !== undefined) b.w = Math.round(within(b.w, 160, W));
     if (b.h !== undefined) b.h = Math.round(within(b.h, 60, H));
-    const w = b.w ?? this.node.offsetWidth;
-    b.x = Math.round(within(b.x ?? 0, 60 - w, W - 60));
+    b.x = Math.round(within(b.x ?? 0, 60 - (b.w ?? this.node.offsetWidth), W - 60));
     b.y = Math.round(within(b.y ?? 0, 0, H - 22));
-    Object.assign(this.node.style, { left: b.x + "px", top: b.y + "px", width: b.w === undefined ? "" : b.w + "px", height: b.h === undefined ? "" : b.h + "px" });
+    return b;
   }
 
+  /** place({ x, y, w, h }) moves and resizes, what is left out stays. */
+  place(step) { this.box = this.fit(step); this.draw(this.node, this.box); }
+  draw(node, { x, y, w, h }) { for (const [k, v] of Object.entries({ left: x, top: y, width: w, height: h })) node.style[k] = v === undefined ? "" : `${v}px`; }
+
+  /** step(size at the beginning, dx, dy) gives the change. With data-drag="outline" only a frame moves until the button is released, as in 1995. */
   drag(handle, step) {
     handle.addEventListener("pointerdown", (e) => {
-      if (e.button || e.target.closest("button") || this.max || this.desk.phone) return;
-      const k = this.desk.scale, s = this.size(), go = (v) => step(s, (v.clientX - e.clientX) / k, (v.clientY - e.clientY) / k);
-      const stop = () => { handle.removeEventListener("pointermove", go); for (const t of ["pointerup", "pointercancel"]) handle.removeEventListener(t, stop); this.desk.save(); };
+      if (e.button || e.target.closest("button") || this.max || this.home.phone) return;
+      const k = this.home.scale, s = this.size(), n = this.node, [tx, ty] = (n.style.translate || "0px 0px").split(" ").map(parseFloat);
+      const ghost = this.home.root.dataset.drag === "outline" && !this.dialog && make("div", { class: "d95-outline" });
+      let last;
+      const go = (v) => {
+        const dx = (v.clientX - e.clientX) / k, dy = (v.clientY - e.clientY) / k;
+        last = step(s, dx, dy);
+        if (this.dialog) n.style.translate = `${tx + dx}px ${(ty || 0) + dy}px`;
+        else if (ghost) { this.home.area.append(ghost); this.draw(ghost, { ...s, ...this.fit({ ...s, ...last }) }); } else this.place(last);
+      };
+      const stop = () => {
+        handle.removeEventListener("pointermove", go);
+        if (ghost) { ghost.remove(); if (last) this.place(last); }
+        this.home.save();
+      };
       handle.setPointerCapture(e.pointerId);
       handle.addEventListener("pointermove", go);
-      for (const t of ["pointerup", "pointercancel"]) handle.addEventListener(t, stop);
+      handle.addEventListener("lostpointercapture", stop, { once: true });
     });
   }
 
-  dragDialog() {
-    this.head.addEventListener("pointerdown", (e) => {
-      if (e.button || e.target.closest("button")) return;
-      const k = this.desk.scale, [x, y] = (this.node.style.translate || "0px 0px").split(" ").map(parseFloat);
-      const go = (v) => { this.node.style.translate = `${x + (v.clientX - e.clientX) / k}px ${(y || 0) + (v.clientY - e.clientY) / k}px`; };
-      this.head.setPointerCapture(e.pointerId);
-      this.head.addEventListener("pointermove", go);
-      this.head.addEventListener("lostpointercapture", () => this.head.removeEventListener("pointermove", go), { once: true });
-    });
-  }
-
-  /** Move and Size of the window menu: arrow keys, or the pointer without holding a button. */
+  /** Move and Size in the menu of the window: arrow keys, or the pointer without holding a button down. */
   steer(what) {
-    const { desk, node } = this, was = { ...this.box }, s = this.size(), root = desk.root;
+    const { home, node } = this, was = { ...this.box }, s = this.size(), root = home.root;
     let from;
-    if (what === "size") this.place({ w: s.w, h: s.h });
     const add = (dx, dy, o = this.size()) => this.place(what === "move" ? { x: o.x + dx, y: o.y + dy } : { w: o.w + dx, h: o.h + dy });
     const end = (keep) => {
       node.classList.remove("is-moving");
-      root.removeEventListener("keydown", key, true); root.removeEventListener("pointermove", go, true); root.removeEventListener("pointerdown", click, true); node.removeEventListener("focusout", end);
-      if (!keep) { this.box = { ...was }; this.place(); }
-      desk.save();
+      for (const [t, f] of Object.entries(on)) root.removeEventListener(t, f, true);
+      node.removeEventListener("focusout", leave);
+      if (!keep) { this.box = was; this.draw(node, was); }
+      home.save();
     };
-    const key = (e) => {
-      const d = e.shiftKey ? 1 : 10, a = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
-      if (a) add(...a); else if (e.key === "Enter" || e.key === "Escape") end(e.key === "Enter"); else return;
-      e.preventDefault(); e.stopPropagation();
+    const leave = () => end(true);
+    const on = {
+      keydown: (e) => {
+        const d = e.shiftKey ? 1 : 10, a = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+        if (a) add(...a); else if (e.key === "Enter" || e.key === "Escape") end(e.key === "Enter"); else return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      pointermove: (e) => { from ??= [e.clientX, e.clientY]; add((e.clientX - from[0]) / home.scale, (e.clientY - from[1]) / home.scale, s); },
+      pointerdown: (e) => { // a finger has no path before it touches: the window comes to the place that was touched
+        e.preventDefault();
+        e.stopPropagation();
+        const r = home.area.getBoundingClientRect(), x = (e.clientX - r.left) / home.scale, y = (e.clientY - r.top) / home.scale;
+        if (e.pointerType === "touch") this.place(what === "move" ? { x: x - 20, y: y - 9 } : { w: x - s.x, h: y - s.y });
+        end(true);
+      },
     };
-    const go = (e) => { from ||= [e.clientX, e.clientY]; add((e.clientX - from[0]) / desk.scale, (e.clientY - from[1]) / desk.scale, s); };
-    const click = (e) => { e.preventDefault(); e.stopPropagation(); if (e.pointerType === "touch") { const r = desk.area.getBoundingClientRect(); this.place(what === "move" ? { x: (e.clientX - r.left) / desk.scale - 20, y: (e.clientY - r.top) / desk.scale - 9 } : { w: (e.clientX - r.left) / desk.scale - s.x, h: (e.clientY - r.top) / desk.scale - s.y }); } end(true); };
     node.focus({ preventScroll: true });
     node.classList.add("is-moving");
-    desk.say(word(root, "keys"));
-    root.addEventListener("keydown", key, true); root.addEventListener("pointermove", go, true); root.addEventListener("pointerdown", click, true); node.addEventListener("focusout", end);
+    home.say(word(root, "steer"));
+    for (const [t, f] of Object.entries(on)) root.addEventListener(t, f, true);
+    node.addEventListener("focusout", leave);
   }
 
   /** calm: the window comes without taking the focus. */
   open({ calm: quiet = false } = {}) {
-    const { desk, node } = this;
-    if (node.tagName === "DIALOG") { if (!node.open) { this.from = document.activeElement; node.showModal(); } return this; }
-    const was = this.state;
+    const { home, node } = this, was = this.state;
+    if (this.dialog) { if (!node.open) node.showModal(); return this; }
     if (!quiet && !node.contains(document.activeElement)) this.from = document.activeElement;
     node.hidden = false;
     this.state = "open";
     if (was === "closed") {
-      this.task = make("button", { type: "button", "aria-pressed": "false", onclick: () => (desk.active === this ? this.minimise() : this.open()) }, picture(this.icon) || "", make("span", {}, this.title));
-      desk.tasks.append(this.task);
-      if (!this.placed) { this.placed = true; desk.lay(this); }
+      this.task = make("button", { type: "button", "aria-pressed": "false", onclick: () => (home.active === this ? this.minimize() : this.open()) }, this.icon && make("img", { src: this.icon, alt: "" }), make("span", {}, this.title));
+      home.tasks.append(this.task);
+      if (!this.placed) { this.placed = true; home.lay(this); }
     }
-    desk.activate(this);
+    home.activate(this);
     if (!quiet) (node.querySelector("[autofocus]") || node).focus({ preventScroll: true });
-    if (was !== "open" && !quiet) desk.fly(was === "closed" ? this.from : this.task, node);
-    if (was !== "open") { this.tell("open"); this.overflow(); }
-    desk.save();
+    if (was !== "open") {
+      if (!quiet) home.fly(was === "closed" ? this.from : this.task, node);
+      this.overflow();
+      this.tell("open");
+    }
+    home.save();
     return this;
   }
 
-  /** A page that scrolls has to be reachable with Tab. */
-  overflow() {
-    const b = this.body, long = b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1;
-    if (long) { b.tabIndex = 0; b.setAttribute("role", "group"); b.setAttribute("aria-labelledby", this.heading.id); } else if (b.getAttribute("role") === "group") { b.removeAttribute("tabindex"); b.removeAttribute("role"); b.removeAttribute("aria-labelledby"); }
-  }
-
-  tell(name, cancelable = false) { return this.node.dispatchEvent(new CustomEvent("d95:" + name, { bubbles: true, cancelable, detail: this })); }
-
-  minimise() {
+  minimize() {
     if (this.state !== "open") return;
-    this.desk.fly(this.node, this.task);
-    this.node.hidden = true;
-    this.state = "minimised";
-    this.desk.say(`${this.title} ${word(this.desk.root, "minimised")}`);
-    this.desk.next(this.task);
-    this.tell("minimise");
-    this.desk.save();
-  }
-
-  maximise(on = !this.max) {
-    if (this.fixed) return;
-    this.max = on;
-    this.node.classList.toggle("is-max", on);
-    const name = on ? "restore" : "maximise";
-    this.big.setAttribute("aria-label", word(this.desk.root, name));
-    this.big.replaceChildren(sign(name));
-    this.desk.cover();
-    this.overflow();
-    this.desk.save();
+    this.home.fly(this.node, this.task);
+    this.leave("minimized", this.task);
+    this.tell("minimize");
   }
 
   /** The event d95:close can be stopped with preventDefault(), for example while a text is not saved. */
   close() {
-    if (this.node.tagName === "DIALOG") { this.node.close(); return true; }
+    if (this.dialog) { this.node.close(); return true; }
     if (this.state === "closed" || !this.tell("close", true)) return false;
-    this.node.hidden = true;
-    this.state = "closed";
     this.task.remove();
-    this.desk.say(`${this.title} ${word(this.desk.root, "closed")}`);
-    this.desk.next(this.from);
-    this.desk.save();
+    this.leave("closed", this.from);
     return true;
+  }
+
+  leave(state, back) {
+    this.node.hidden = true;
+    this.state = state;
+    this.home.say(`${this.title} ${word(this.home.root, state)}`);
+    this.home.next(back);
+    this.home.save();
+  }
+
+  maximize(on = !this.max) {
+    if (this.fixed) return;
+    this.max = on;
+    change(this.buttons.maximize, on ? "restore" : "maximize");
+    this.home.cover();
+    this.overflow();
+    this.home.save();
   }
 }
 
-/* ---------- the desktop ---------- */
+/* ---------- desktop ---------- */
 class Desk {
   constructor(root) {
     Object.assign(this, { root, wins: [], z: 10, active: null });
-    const w = (k) => word(root, k), icons = root.querySelector(":scope > .d95-icons"), start = root.querySelector(":scope > .d95-start"), nodes = [...root.querySelectorAll(":scope > .d95-window")];
-    root.classList.add("d95");
+    if (!root.closest(".d95")) root.classList.add("d95");
+    const w = (k) => word(root, k), nodes = [...root.querySelectorAll(":scope > :is(.d95-window, dialog)")];
+    this.icons = root.querySelector(":scope > .d95-icons");
+    this.bar = root.querySelector(":scope > .d95-taskbar") || make("nav", { class: "d95-taskbar" }, make("div", { class: "d95-tray" }, make("time", { class: "d95-clock" })));
+    this.bar.remove();
     this.area = make("div", { class: "d95-area" }, [...root.childNodes]);
-    this.tasks = make("div", { class: "d95-tasks", role: "group", "aria-label": w("open") });
-    this.clock = make("time", { class: "d95-clock" });
-    this.bar = make("nav", { class: "d95-taskbar", "aria-label": w("taskbar") }, this.tasks, this.clock);
+    this.tasks = make("div", { class: "d95-tasks", role: "group", "aria-label": w("windows") });
     this.voice = make("div", { class: "d95-say", role: "status" });
+    const tray = this.bar.querySelector(":scope > .d95-tray");
+    if (tray) tray.before(this.tasks); else this.bar.append(this.tasks);
+    this.bar.setAttribute("aria-label", this.bar.getAttribute("aria-label") || w("taskbar"));
+    this.bar.hidden = root.dataset.taskbar === "off";
+    taskbar(this.bar);
     root.append(this.area, this.bar, this.voice);
-    if (root.dataset.taskbar === "off") this.bar.hidden = true;
-    this.icons = icons;
-    if (icons) this.arrows(icons);
-    if (start) this.startMenu(start);
-    this.tick();
+    root.dataset.ready = "";
+    for (const a of this.icons?.querySelectorAll("a") || []) if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3))); // the colour of a chosen shortcut is only behind its name
+    if (this.icons) this.arrows(this.icons);
     this.memory = root.hasAttribute("data-remember") ? `d95:${root.dataset.remember || root.id || "desktop"}` : null;
+    this.measure();
+    this.begin(nodes);
+    root.addEventListener("click", (e) => this.link(e));
+    root.addEventListener("keydown", (e) => { if (e.key === "F6" && plain(e) && this.switch(e.shiftKey ? -1 : 1)) e.preventDefault(); });
+    this.area.addEventListener("pointerdown", (e) => { if (e.target === this.area) this.activate(null); });
+    new ResizeObserver(() => { this.measure(); for (const v of this.wins) if (v.placed) { v.place(); v.overflow(); } }).observe(root);
+    if (this.find(address())) this.open(address());
+  }
+
+  /** The first view: what the page says, or what this visitor left behind. */
+  begin(nodes) {
     let old = {};
     try { old = JSON.parse(localStorage.getItem(this.memory)) || {}; } catch { /* no storage, or a damaged entry */ }
-    this.measure();
-    root.dataset.ready = "";
-    this.measure();
     for (const n of nodes) this.add(n);
-    const open = this.wins.filter((v) => v.node.tagName !== "DIALOG" && (old[v.id] ? old[v.id].state !== "closed" : !v.node.hasAttribute("data-closed"))).sort((a, b) => (old[a.id]?.z ?? 0) - (old[b.id]?.z ?? 0));
-    for (const v of this.wins) if (!open.includes(v)) v.node.hidden = true;
-    for (const v of open) {
+    const usual = this.wins.filter((v) => !v.dialog), has = (v, a) => v.node.hasAttribute(a), open = usual.filter((v) => (old[v.id] ? old[v.id].state !== "closed" : !has(v, "data-closed")));
+    for (const v of usual) v.node.hidden = true;
+    for (const v of open.sort((a, b) => (old[a.id]?.z ?? 0) - (old[b.id]?.z ?? 0))) {
       const m = old[v.id];
-      if (m?.box) { Object.assign(v.box, m.box); }
+      if (m) Object.assign(v.box, m.box);
       v.open({ calm: true });
-      if (m?.max || v.node.hasAttribute("data-maximised")) v.maximise(true);
-      if (m?.state === "minimised" || v.node.hasAttribute("data-minimised")) { v.node.hidden = true; v.state = "minimised"; }
+      if (m ? m.max : has(v, "data-maximized")) v.maximize(true);
+      if (m ? m.state === "minimized" : has(v, "data-minimized")) { v.node.hidden = true; v.state = "minimized"; }
     }
     this.top();
     this.loaded = true;
-    root.addEventListener("click", (e) => this.link(e));
-    root.addEventListener("keydown", (e) => { if (e.key === "F6" && !e.ctrlKey && !e.altKey && !e.metaKey && this.switch(e.shiftKey ? -1 : 1)) e.preventDefault(); });
-    this.area.addEventListener("pointerdown", (e) => { if (e.target === this.area || e.target === icons) this.activate(null); });
-    new ResizeObserver(() => { this.measure(); for (const v of this.wins) if (v.placed) { v.place(); v.overflow(); } }).observe(root);
-    if (location.hash.length > 1 && this.find(decodeURIComponent(location.hash.slice(1)))) this.open(decodeURIComponent(location.hash.slice(1)));
   }
 
   /** Pixels of the screen for one pixel of the desktop. */
@@ -450,22 +537,22 @@ class Desk {
     this.cover();
   }
 
-  /** On a phone, and when the active window is maximised, everything behind it is taken away from Tab and from the screen reader. */
+  /** On a phone, and when the active window is maximized, everything behind it is taken away from Tab and from the screen reader. */
   cover() {
-    for (const v of this.wins) v.node.classList.toggle("is-max", v.max || (this.phone && v.node.tagName !== "DIALOG"));
+    for (const v of this.wins) v.node.classList.toggle("is-max", !v.dialog && (v.max || this.phone));
     this.area.classList.toggle("is-covered", !!this.active && (this.phone || this.active.max));
   }
 
   add(node) { const v = new Win(this, node); this.wins.push(v); return v; }
   find(what) { return this.wins.find((v) => v.id === what || v.node === what); }
 
-  /** open("id") shows a window of the page. open({ id, title, icon, body, x, y, w, h, fixed }) makes a new one. */
+  /** open("id") shows a window of the page. open({ id, title, icon, body, x, y, w, h, fixed }) makes a new one, body is a text or an element. */
   open(what) {
     if (typeof what !== "object" || what instanceof Element) return this.find(what)?.open();
     const known = what.id && this.find(what.id);
     if (known) return known.open();
     const { id, title = "", icon, body = "", x, y, w, h, fixed } = what;
-    const node = make("section", { id, "data-icon": icon, "data-x": x, "data-y": y, "data-w": w, "data-h": h, "data-fixed": fixed }, make("h2", {}, title), body);
+    const node = make("section", { id, "data-x": x, "data-y": y, "data-w": w, "data-h": h, "data-fixed": fixed }, make("h2", {}, icon && make("img", { src: icon, alt: "" }), title), body);
     node.hidden = true;
     this.area.append(node);
     return this.add(node).open();
@@ -473,9 +560,9 @@ class Desk {
 
   /** The first place of a window: what the page asks for, or a cascade beside the shortcuts. */
   lay(v) {
-    const n = this.wins.filter((o) => o.placed).length - 1, W = this.area.offsetWidth, H = this.area.offsetHeight, side = this.icons ? 92 : 12, b = v.box;
-    if (b.w === undefined && v.node.offsetWidth > W - 8) b.w = W - 8;
-    v.place({ x: b.x ?? within(side + (n % 7) * 24, 0, W - v.node.offsetWidth), y: b.y ?? within(12 + (n % 7) * 24, 0, H - v.node.offsetHeight) });
+    const n = this.wins.filter((o) => o.placed).length - 1, { offsetWidth: W, offsetHeight: H } = this.area, { x, y, w } = v.box, step = (n % 7) * 22;
+    if (w === undefined && v.node.offsetWidth > W - 8) v.box.w = W - 8;
+    v.place({ x: x ?? within((this.icons ? 92 : 12) + step, 0, W - v.node.offsetWidth), y: y ?? within(12 + step, 0, H - v.node.offsetHeight) });
   }
 
   activate(v) {
@@ -483,25 +570,25 @@ class Desk {
     if (v) v.node.style.zIndex = v.z = ++this.z;
     for (const o of this.wins) { o.node.classList.toggle("is-active", o === v); o.task?.setAttribute("aria-pressed", String(o === v)); }
     this.cover();
-    if (v) v.tell("focus");
+    v?.tell("focus");
   }
 
   top() { this.activate(this.wins.filter((v) => v.state === "open").sort((a, b) => b.z - a.z)[0] || null); return this.active; }
 
   /** After a window has gone: back to where the visitor came from, to the next window or to the desktop. */
   next(from) {
-    const v = this.top(), home = [from, v?.node, this.icons?.querySelector("a"), this.bar.querySelector("button")].find((n) => n?.isConnected && n !== document.body && n.checkVisibility?.({ visibilityProperty: true }) !== false && !n.closest("[hidden]"));
-    home?.focus({ preventScroll: true });
+    const v = this.top(), seen = (n) => n?.isConnected && n !== document.body && !n.closest("[hidden]") && getComputedStyle(n).visibility === "visible";
+    [from, v?.node, this.icons?.querySelector("a"), this.bar.querySelector("button, a")].find(seen)?.focus({ preventScroll: true });
   }
 
-  /** F6 and Shift+F6 walk through all windows, the small panel shows where you are. */
+  /** F6 and Shift+F6 walk through all windows, the panel shows where you are. */
   switch(step) {
-    const all = this.wins.filter((v) => v.state !== "closed");
+    const all = this.wins.filter((v) => v.state !== "closed" && !v.dialog);
     if (!all.length || this.root.querySelector("dialog[open]")) return false;
-    const v = all[(all.indexOf(this.active) + step + all.length) % all.length];
+    const v = all[(all.indexOf(this.active) + step + all.length) % all.length], big = (o) => this.icons?.querySelector(`a[href="#${CSS.escape(o.id)}"] img`)?.src || o.icon;
     v.open();
     this.panel?.remove();
-    this.panel = make("div", { class: "d95-switch", "aria-hidden": "true" }, make("div", {}, all.map((o) => make("i", { class: o === v ? "on" : "" }, picture(o.icon?.replace("-16.", ".")) || ""))), make("p", {}, v.title));
+    this.panel = make("div", { class: "d95-switch", "aria-hidden": "true" }, make("div", {}, all.map((o) => make("i", { class: o === v && "on" }, big(o) && make("img", { src: big(o), alt: "" })))), make("p", {}, v.title));
     this.root.append(this.panel);
     clearTimeout(this.gone);
     this.gone = setTimeout(() => this.panel.remove(), 900);
@@ -510,118 +597,273 @@ class Desk {
 
   /** <a href="#id"> opens the window with this id. */
   link(e) {
-    const a = e.target.closest("a[href^='#'], [data-open], [data-scheme-to]");
-    if (!a || e.defaultPrevented) return;
-    if (a.dataset.schemeTo !== undefined) { this.scheme(a.dataset.schemeTo); return; }
-    const v = this.find(a.dataset.open || decodeURIComponent(a.getAttribute("href").slice(1)));
+    const a = e.target.closest("a[href^='#']"), v = a && !e.defaultPrevented && this.find(decodeURIComponent(a.getAttribute("href").slice(1)));
     if (!v) return;
     e.preventDefault();
-    if (v.state === "open") v.from = a;
     v.open();
   }
 
-  /** "" follows the system again. */
-  scheme(name) { if (name) this.root.dataset.scheme = name; else delete this.root.dataset.scheme; this.save(); }
-
+  /** Arrow keys and letters walk over the shortcuts. */
   arrows(ul) {
     ul.addEventListener("keydown", (e) => {
       const me = e.target.closest("a"), way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], all = [...ul.querySelectorAll("a")];
-      if (!me) return;
-      const [dx, dy] = way || [0, 0], at = (n) => { const r = n.getBoundingClientRect(); return [r.left, r.top]; }, [x, y] = at(me);
-      const n = way ? all.map((o) => [o, at(o)[0] - x, at(o)[1] - y]).filter(([, a, b]) => a * dx + b * dy > 0).map(([o, a, b]) => [o, Math.abs(a) * (dx ? 1 : 4) + Math.abs(b) * (dy ? 1 : 4)]).sort((a, b) => a[1] - b[1])[0]?.[0] : letter(all, all.indexOf(me), e.key);
-      if (way) e.preventDefault();
-      n?.focus();
+      if (!me || !plain(e)) return;
+      if (!way) { letter(all, all.indexOf(me), e.key)?.focus(); return; }
+      e.preventDefault();
+      const at = (n) => { const r = n.getBoundingClientRect(); return [r.left, r.top]; }, [x, y] = at(me), [dx, dy] = way;
+      const far = ([, a, b]) => Math.abs(a) * (dx ? 1 : 4) + Math.abs(b) * (dy ? 1 : 4);
+      all.map((o) => [o, at(o)[0] - x, at(o)[1] - y]).filter(([, a, b]) => a * dx + b * dy > 0).sort((a, b) => far(a) - far(b))[0]?.[0].focus();
     });
   }
 
-  popup(ul, opener) {
-    const hide = (back) => { if (ul.hidden) return; ul.hidden = true; opener().setAttribute("aria-expanded", "false"); if (back) opener().focus({ preventScroll: true }); };
-    const menu = new Menu(ul, hide);
-    document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target) && !opener()?.contains(e.target)) hide(false); });
-    ul.hidden = true;
-    return () => { if (!ul.hidden) { menu.shut(); return; } ul.hidden = false; opener().setAttribute("aria-expanded", "true"); itemsOf(ul)[0]?.focus({ preventScroll: true }); };
-  }
-
-  startMenu(ul) {
-    ul.classList.add("d95-menu");
-    const text = ul.dataset.label || word(this.root, "start");
-    ul.setAttribute("aria-label", text);
-    this.root.append(ul);
-    const show = this.popup(ul, () => this.go);
-    this.go = make("button", { type: "button", class: "d95-go", "aria-haspopup": "menu", "aria-expanded": "false", onclick: show }, picture(ul.dataset.icon) || "", text);
-    this.bar.prepend(this.go);
-  }
-
+  /** Restore, Move, Size, Minimize, Maximize, Close. */
   windowMenu(v) {
     if (!this.sys) {
-      const item = (name, fn) => make("li", {}, make("button", { type: "button", "data-do": name, onclick: () => fn(this.of) }, word(this.root, name)));
-      this.sys = make("ul", { class: "d95-menu", "aria-label": word(this.root, "menu") }, item("move", (o) => o.steer("move")), item("size", (o) => o.steer("size")), item("minimise", (o) => o.minimise()), item("maximise", (o) => o.maximise()), make("li", {}, make("hr")), item("close", (o) => o.close()));
+      const act = { restore: (o) => o.maximize(false), move: (o) => o.steer("move"), size: (o) => o.steer("size"), minimize: (o) => o.minimize(), maximize: (o) => o.maximize(true), close: (o) => o.close() };
+      this.sys = make("ul", { "aria-label": word(this.root, "menu") }, Object.entries(act).map(([k, f]) => [k === "close" && make("li", {}, make("hr")), make("li", {}, make("button", { type: "button", "data-do": k, onclick: () => f(this.of) }, word(this.root, k)))]).flat().filter(Boolean));
       this.root.append(this.sys);
-      this.showSys = this.popup(this.sys, () => this.of?.sys);
+      this.showSys = popup(this.sys, () => this.of?.sys);
     }
     this.of = v;
-    for (const b of this.sys.querySelectorAll("button")) {
-      const off = (b.dataset.do === "move" && (v.max || this.phone)) || (b.dataset.do === "size" && (v.max || v.fixed || this.phone)) || (b.dataset.do === "maximise" && (v.fixed || this.phone));
-      b.setAttribute("aria-disabled", String(off));
-      if (b.dataset.do === "maximise") b.textContent = word(this.root, v.max ? "restore" : "maximise");
-    }
-    const a = v.sys.getBoundingClientRect(), r = this.root.getBoundingClientRect(), k = this.scale;
+    const no = { restore: !v.max, move: v.max || this.phone, size: v.max || v.fixed || this.phone, maximize: v.max || v.fixed || this.phone };
+    for (const b of this.sys.querySelectorAll("button")) b.setAttribute("aria-disabled", String(!!no[b.dataset.do]));
+    const a = v.head.getBoundingClientRect(), r = this.root.getBoundingClientRect(), k = this.scale;
     this.showSys();
-    this.sys.style.left = within((a.left - r.left) / k - 2, 0, this.root.offsetWidth - this.sys.offsetWidth) + "px";
-    this.sys.style.top = within((a.bottom - r.top) / k + 2, 0, this.root.offsetHeight - this.sys.offsetHeight) + "px";
+    this.sys.style.left = within((a.left - r.left) / k, 0, this.root.offsetWidth - this.sys.offsetWidth) + "px";
+    this.sys.style.top = within((a.bottom - r.top) / k, 0, this.root.offsetHeight - this.sys.offsetHeight) + "px";
   }
 
-  /** The title bar flies from the shortcut to the window. Not when the visitor asked for less motion. */
+  /** The title bar flies from the shortcut to the window, not when the visitor asked for less motion. */
   fly(from, to) {
     if (calm() || !this.loaded || !from?.isConnected || from === document.body || !to) return;
-    const k = this.scale, r = this.root.getBoundingClientRect(), at = (n) => { const b = n.getBoundingClientRect(); return [(b.left - r.left) / k, (b.top - r.top) / k, b.width / k]; }, a = at(from), b = at(to);
-    if (!a[2] || !b[2]) return;
+    const k = this.scale, r = this.root.getBoundingClientRect(), pose = (n) => { const b = n.getBoundingClientRect(); return b.width && { transform: `translate(${(b.left - r.left) / k}px, ${(b.top - r.top) / k}px) scaleX(${b.width / k / 100})` }; }, a = pose(from), b = pose(to);
+    if (!a || !b) return;
     const bar = make("div", { class: "d95-fly" });
-    bar.style.width = "100px";
     this.root.append(bar);
-    const pose = ([x, y, w]) => ({ transform: `translate(${x}px, ${y}px) scaleX(${w / 100})` }), run = bar.animate([pose(a), pose(b)], { duration: 170, easing: "steps(9)" });
-    run.onfinish = run.oncancel = () => bar.remove();
+    bar.animate([a, b], { duration: 180, easing: "steps(9)" }).onfinish = () => bar.remove();
   }
 
   say(text) { this.voice.textContent = ""; clearTimeout(this.said); this.said = setTimeout(() => { this.voice.textContent = text; }, 60); }
 
-  tick() {
-    const d = new Date();
-    this.clock.textContent = [d.getHours(), d.getMinutes()].map((n) => String(n).padStart(2, "0")).join(":");
-    setTimeout(() => this.tick(), 60000 - (d % 60000));
-  }
-
   /** Only with data-remember: place, size and state of the windows stay in localStorage of this browser. */
   save() {
     if (!this.memory || !this.loaded) return;
-    const all = Object.fromEntries(this.wins.filter((v) => v.node.tagName !== "DIALOG").map((v) => [v.id, { box: v.placed ? v.box : undefined, state: v.state, max: v.max, z: v.z }]));
-    try { localStorage.setItem(this.memory, JSON.stringify(all)); } catch { /* private mode or full */ }
+    const all = Object.fromEntries(this.wins.filter((v) => !v.dialog).map((v) => [v.id, { box: v.placed ? v.box : {}, state: v.state, max: v.max, z: v.z }]));
+    try { localStorage.setItem(this.memory, JSON.stringify(all)); } catch { /* private mode, or full */ }
   }
+}
+const address = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } }; // a damaged address opens the page
+
+/* ---------- section of a page ---------- */
+class Part extends Frame {
+  constructor(home, node) {
+    const names = (node.dataset.buttons ?? "minimize maximize").split(" "), act = { minimize: () => this.minimize(), maximize: () => this.maximize() };
+    super(home, node, Object.fromEntries(Object.entries(act).filter(([k]) => names.includes(k))));
+    this.min = false;
+    this.head.addEventListener("dblclick", (e) => { if (!e.target.closest("button") && this.buttons.maximize) this.maximize(); });
+    node.addEventListener("beforematch", () => this.minimize(false)); // the search of the browser found something in a section that is rolled up
+    if (node.hasAttribute("data-minimized")) this.minimize(true);
+  }
+
+  open() { this.home.go(this); return this; }
+
+  /** Only the title bar stays. */
+  minimize(on = !this.min) {
+    if (on === this.min) return;
+    if (on) this.maximize(false);
+    this.min = on;
+    this.node.classList.toggle("is-min", on);
+    for (const n of this.node.children) if (n !== this.head) { if (on) n.setAttribute("hidden", "until-found"); else n.removeAttribute("hidden"); }
+    if (this.buttons.minimize) change(this.buttons.minimize, on ? "restore" : "minimize");
+    this.tell(on ? "minimize" : "restore");
+  }
+
+  /** The window fills the screen above the taskbar. The rest of the page cannot be reached until then, Escape brings it back. */
+  maximize(on = !this.max) {
+    if (on === this.max) return;
+    if (on) { this.minimize(false); this.home.wins.find((v) => v.max)?.maximize(false); }
+    this.max = on;
+    this.node.classList.toggle("is-max", on);
+    for (let n = this.node; n !== this.home.root; n = n.parentElement) for (const o of n.parentElement.children) if (o !== n && !o.matches(".d95-taskbar, .d95-say, script, dialog")) o.inert = on;
+    if (this.buttons.maximize) change(this.buttons.maximize, on ? "restore" : "maximize");
+    this.overflow();
+    this.home.activate(this);
+    if (!on) this.node.scrollIntoView({ block: "nearest", behavior: "instant" });
+    this.tell(on ? "maximize" : "restore");
+  }
+}
+
+/* ---------- page ---------- */
+class Page {
+  constructor(root) {
+    Object.assign(this, { root, active: null, near: new Set() });
+    if (!root.closest(".d95")) root.classList.add("d95");
+    this.wins = [...root.querySelectorAll(".d95-window:not(dialog)")].map((n) => new Part(this, n));
+    this.voice = make("div", { class: "d95-say", role: "status" });
+    this.nav();
+    root.append(this.voice);
+    this.links = [...this.bar.querySelectorAll(".d95-tasks > a")];
+    // The active window is the one that crosses a line in the upper third of the screen.
+    const seen = new IntersectionObserver((all) => {
+      for (const e of all) this.near[e.isIntersecting ? "add" : "delete"](e.target);
+      if (!this.pinned && !this.wins.some((v) => v.max) && !this.near.has(this.active?.node)) { const v = this.wins.find((o) => this.near.has(o.node)); if (v) this.activate(v); }
+    }, { rootMargin: "-33% 0px -66% 0px" });
+    for (const v of this.wins) seen.observe(v.node);
+    // At the very end of the page the last window is the active one, however short it is.
+    const end = make("span", { class: "d95-end", "aria-hidden": "true" });
+    root.append(end);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && scrollY > 0 && !this.pinned) this.activate(this.wins.at(-1)); }).observe(end);
+    for (const t of ["pointerdown", "focusin"]) root.addEventListener(t, (e) => { const v = this.wins.find((o) => o.node.contains(e.target)); if (v && v !== this.active) this.activate(v); });
+    root.addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"), v = a && this.holder(decodeURIComponent(a.getAttribute("href").slice(1))); if (v) this.reveal(v); });
+    root.addEventListener("keydown", (e) => { const v = this.wins.find((o) => o.max); if (e.key === "Escape" && v && !e.defaultPrevented && !root.querySelector("dialog[open]")) { v.maximize(false); v.buttons.maximize?.focus(); } });
+    root.dataset.ready = "";
+    this.activate(this.holder(address()) || this.wins[0]);
+  }
+
+  /** What is not in the HTML is made here: the taskbar, a button for every section, the start menu. */
+  nav() {
+    const { root } = this, named = () => this.wins.map((v) => [v.node.id, v.title, v.icon]);
+    this.bar = root.querySelector(":scope > .d95-taskbar") || root.appendChild(make("nav", { class: "d95-taskbar", "aria-label": word(root, "sections") }));
+    let tasks = this.bar.querySelector(":scope > .d95-tasks");
+    if (!tasks) { tasks = make("div", { class: "d95-tasks" }, named().map(([id, title, icon]) => make("a", { href: `#${id}` }, icon && make("img", { src: icon, alt: "" }), title))); const tray = this.bar.querySelector(":scope > .d95-tray"); if (tray) tray.before(tasks); else this.bar.append(tasks); }
+    for (const a of tasks.children) if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3)));
+    if (!this.bar.querySelector(":scope > .d95-start")) this.bar.prepend(make("ul", { class: "d95-start", "data-side": document.title.split(/[,:|-]/)[0].trim() }, [...tasks.children].map((a) => make("li", {}, make("a", { href: a.getAttribute("href") }, a.querySelector("img")?.cloneNode(), a.textContent.trim())))));
+    taskbar(this.bar);
+  }
+
+  find(what) { return this.wins.find((v) => v.id === what || v.node === what); }
+  holder(id) { const n = id && document.getElementById(id); return n && this.wins.find((v) => v.node.contains(n)); }
+
+  activate(v) {
+    if (v === this.active) return;
+    this.active = v;
+    for (const o of this.wins) o.node.classList.toggle("is-active", o === v);
+    const now = v && this.links.find((a) => this.holder(a.getAttribute("href").slice(1)) === v);
+    if (!now) return; // a window without a button of its own leaves the last one pressed
+    for (const a of this.links) if (a === now) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+
+  /** Before the browser jumps to a section: it is unrolled, and nothing covers it. Until the jump is over the line in the upper third is not asked. */
+  reveal(v) {
+    const top = this.wins.find((o) => o.max);
+    if (top && top !== v) top.maximize(false);
+    v.minimize(false);
+    this.activate(v);
+    this.pinned = true;
+    clearTimeout(this.pin);
+    const free = () => { clearTimeout(this.pin); this.pin = setTimeout(() => { this.pinned = false; }, 120); };
+    addEventListener("scrollend", free, { once: true });
+    this.pin = setTimeout(free, 1200);
+  }
+
+  go(v) { this.reveal(v); v.node.scrollIntoView(); v.node.focus({ preventScroll: true }); }
+  open(id) { return this.find(id)?.open(); }
 }
 
 /* ---------- questions ---------- */
 /** dialog({ title, text, icon: "info" | "question" | "warning" | "error", buttons: ["Yes", "No"] }) gives the text of the button, or null after Escape. */
-function dialog({ title = document.title, text = "", icon = "info", buttons, desk = desks[0] } = {}) {
-  const home = desk?.root || document.querySelector(".d95") || document.body, words = make("p", {}, text), names = buttons || [word(home, "ok")];
+const disc = (fill, inner) => `<path d="M10 1h12v1h3v1h2v2h2v2h1v3h1v12h-1v3h-1v2h-2v2h-2v1h-3v1H10v-1H7v-1H5v-2H3v-2H2v-3H1V10h1V7h1V5h2V3h2V2h3z"/><path fill="${fill}" d="M10 2h12v1h3v1h1v2h2v1h1v3h1v12h-1v3h-1v1h-2v2h-1v1h-3v1H10v-1H7v-1H6v-2H4v-1H3v-3H2V10h1V7h1V6h2V4h1V3h3z"/>${inner}`;
+const FACES = {
+  info: disc("#fff", '<path fill="#000080" d="M14 7h4v4h-4zM12 13h6v9h2v3h-8v-3h2v-6h-2z"/>'),
+  question: disc("#fff", '<path fill="#000080" d="M12 6h8v2h2v6h-2v2h-2v4h-4v-5h2v-2h2v-3h-4v3h-4V8h2zM14 22h4v4h-4z"/>'),
+  error: disc("#c01010", '<path fill="#fff" d="M9 9h4v2h2v2h2v-2h2V9h4v4h-2v2h-2v2h2v2h2v4h-4v-2h-2v-2h-2v2h-2v2H9v-4h2v-2h2v-2h-2v-2H9z"/>'),
+  warning: '<path d="M15 1h2v1h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v4H2v-4h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1V8h1V6h1V4h1V2h1z"/><path fill="#ffd21e" d="M15 3h2v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v2h1v3H4v-3h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1v-2h1V9h1V7h1V5h1z"/><path d="M14 10h4v10h-4zM14 22h4v3h-4z"/>',
+};
+function dialog({ title = document.title, text = "", icon = "info", buttons } = {}) {
+  const desk = desks[0], home = desk?.root || document.querySelector(".d95-page") || document.querySelector(".d95") || document.body, words = make("p", {}, text), names = buttons || [word(home, "ok")], back = document.activeElement;
   return new Promise((done) => {
-    const node = make("dialog", { class: "d95-window", role: icon === "info" || icon === "question" ? "dialog" : "alertdialog", "aria-describedby": idOf(words, "text") }, make("h2", {}, title),
-      make("div", { class: "d95-ask" }, svg(32, 32, ASK[icon] || ASK.info), words), make("div", { class: "d95-row" }, names.map((n, i) => make("button", { type: "button", class: i ? null : "d95-default", autofocus: !i, onclick: () => node.close(n) }, n))));
+    const node = make("dialog", { role: icon === "warning" || icon === "error" ? "alertdialog" : null, "aria-describedby": idOf(words, "text") }, make("h2", {}, title),
+      make("div", { class: "d95-ask" }, svg(32, 32, FACES[icon] || FACES.info), words), make("div", { class: "d95-row" }, names.map((n, i) => make("button", { type: "button", class: i ? null : "d95-default", autofocus: !i, onclick: () => node.close(n) }, n))));
     home.append(node);
-    const back = document.activeElement;
-    new Win(desk || { root: home, scale: 1 }, node);
+    new Win(desk || alone(home), node);
     node.addEventListener("close", () => { node.remove(); if (back?.isConnected) back.focus({ preventScroll: true }); done(names.includes(node.returnValue) ? node.returnValue : null); });
     node.showModal();
   });
 }
+/** A dialog on a page without a desktop needs only this much of one. */
+const alone = (root) => ({ root, save() {}, get scale() { return root.getBoundingClientRect().width / root.offsetWidth || 1; } });
 
-const desks = [];
-/** Runs by itself when the page is ready. */
+/* ---------- films and photos ---------- */
+/** <figure class="d95-player"><video controls ...></video></figure>. The bar with buttons takes the place of the controls of the browser. */
+function player(box) {
+  const v = box.querySelector("video"), time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, w = (k) => word(box, k);
+  if (!v) return;
+  const run = button(box, "play", () => { stopped = !v.paused; if (v.paused) v.play().catch(() => {}); else v.pause(); });
+  const track = make("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, "aria-label": w("position") }), clock = make("output", { "aria-hidden": "true" }, "0:00");
+  let stopped = false; // by the visitor: then it does not begin again by itself
+  const show = () => { const d = v.duration || 0; if (!held) track.value = d ? (v.currentTime / d) * 1000 : 0; clock.textContent = d ? `${time(v.currentTime)} / ${time(d)}` : time(0); track.setAttribute("aria-valuetext", `${time(v.currentTime)} ${w("of")} ${time(d)}`); };
+  let held = false;
+  track.addEventListener("input", () => { held = true; if (v.duration) v.currentTime = (track.value / 1000) * v.duration; });
+  track.addEventListener("change", () => { held = false; });
+  for (const t of ["timeupdate", "loadedmetadata", "seeked", "emptied"]) v.addEventListener(t, show);
+  for (const t of ["play", "pause"]) v.addEventListener(t, () => change(run, v.paused ? "play" : "pause"));
+  v.addEventListener("click", () => run.click());
+  const loud = v.hasAttribute("data-silent") ? null : button(box, "sound", () => { v.muted = !v.muted; }, { "aria-pressed": String(!v.muted) });
+  if (loud) v.addEventListener("volumechange", () => { loud.setAttribute("aria-pressed", String(!v.muted)); loud.replaceChildren(sign(v.muted ? "mute" : "sound")); });
+  if (loud && v.muted) loud.replaceChildren(sign("mute"));
+  const full = v.requestFullscreen && button(box, "full", () => { v.controls = true; v.requestFullscreen(); });
+  document.addEventListener("fullscreenchange", () => { v.controls = document.fullscreenElement === v; });
+  v.controls = false;
+  v.after(make("div", { class: "d95-play", role: "group", "aria-label": v.getAttribute("aria-label") }, run, button(box, "stop", () => { v.currentTime = 0; }), track, clock, loud, full));
+  show();
+  if (!v.hasAttribute("data-autoplay")) return;
+  v.muted = true; // data-autoplay: plays only while it is on the screen, and never when the visitor asked for less motion
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!stopped && !calm()) v.play().catch(() => {}); }, { threshold: 0.35 }).observe(v);
+}
+
+/** <ul class="d95-photos"><li><a href="large.jpg"><img src="small.jpg" alt="..."></a></li></ul>. A click shows the large one in a window. */
+function photos(ul) {
+  const all = [...ul.querySelectorAll("a:has(img)")], text = (a) => a.dataset.text || a.querySelector("img").alt;
+  const show = (from) => {
+    let i = all.indexOf(from);
+    const home = ul.closest(".d95-desktop, .d95-page") || ul.closest(".d95"), pic = make("img", {}), line = make("span", {}), at = make("span", { role: "status" });
+    const go = (step) => {
+      i = (i + step + all.length) % all.length;
+      pic.src = all[i].href;
+      pic.alt = all[i].querySelector("img").alt;
+      line.textContent = text(all[i]);
+      at.textContent = `${i + 1} ${word(ul, "of")} ${all.length}`;
+    };
+    const step = (name, n) => { const b = button(ul, name, () => go(n)); b.dataset.tip = word(ul, name); return b; };
+    const node = make("dialog", { class: "d95-viewer" }, make("h2", {}, ul.dataset.label || document.title), all.length > 1 && make("div", { class: "d95-toolbar" }, step("previous", -1), step("next", 1)), pic, make("p", { class: "d95-status" }, line, at));
+    home.append(node);
+    new Win(desks.find((d) => d.root === home) || alone(home), node);
+    node.addEventListener("keydown", (e) => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n && plain(e)) { e.preventDefault(); go(n); } });
+    node.addEventListener("close", () => { node.remove(); all[i].focus(); });
+    go(0);
+    node.showModal();
+  };
+  ul.addEventListener("click", (e) => { const a = e.target.closest("a"); if (all.includes(a) && plain(e) && !e.shiftKey) { e.preventDefault(); show(a); } });
+}
+
+/* ---------- start ---------- */
+/** Gives roles and keys to the widgets inside a node. Call it for parts of the page that you add later. */
+function upgrade(root) {
+  const each = (css, fn) => { for (const n of [...(root.matches?.(css) ? [root] : []), ...root.querySelectorAll(css)]) if (!done.has(n)) { done.add(n); fn(n); } };
+  each(".d95-tabs", tabs);
+  each(".d95-list", list);
+  each(".d95-player", player);
+  each(".d95-photos", photos);
+  each(".d95-menubar", (ul) => { const m = new Menu(ul); document.addEventListener("pointerdown", (e) => { if (!ul.contains(e.target)) m.closeIn(ul); }); });
+  each(".d95-toolbar", (n) => { if (!n.hasAttribute("role")) n.setAttribute("role", "group"); });
+  return root;
+}
+const done = new WeakSet(), desks = [], pages = [];
+
+/** scheme("night"), scheme("") follows the system again. The choice is not stored. */
+function scheme(name) {
+  const n = (desks[0] || pages[0])?.root.closest(".d95") || document.querySelector(".d95");
+  if (name) n.dataset.scheme = name; else delete n.dataset.scheme;
+}
+
 function start() {
   for (const n of document.querySelectorAll(".d95-desktop:not([data-ready])")) desks.push(new Desk(n));
+  for (const n of document.querySelectorAll(".d95-page:not([data-ready])")) pages.push(new Page(n));
   for (const n of document.querySelectorAll(".d95")) upgrade(n);
-  document.dispatchEvent(new CustomEvent("d95:ready", { detail: desks }));
+  document.dispatchEvent(new CustomEvent("d95:ready"));
 }
-globalThis.Desktop95 = { desks, dialog, upgrade, words: WORDS, open: (what) => desks[0]?.open(what), scheme: (name) => desks[0]?.scheme(name) };
+globalThis.Desktop95 = { desks, pages, dialog, scheme, upgrade, words: WORDS, open: (what) => (desks[0] || pages[0])?.open(what) };
+
 let begun = false;
 const begin = () => { if (!begun) { begun = true; start(); } };
 if (document.readyState === "complete") begin(); else { document.addEventListener("DOMContentLoaded", begin); addEventListener("load", begin); }

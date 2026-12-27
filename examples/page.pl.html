@@ -24,7 +24,7 @@
     <div class="d95-body d95-read page-hero">
       <div>
         <h1>Sześć kul, jedna szachownica, osiem sekund</h1>
-        <p>Każdy obraz na tej stronie jest policzony: bez kamery, bez gotowego modelu, około stu wierszy w Pythonie.</p>
+        <p>Każdy obraz na tej stronie jest policzony: bez kamery, bez bibliotek, około stu wierszy zwykłego JavaScriptu.</p>
         <p>Strona jest przykładem dla <a href="../index.html">desktop95-web</a>. Każda sekcja to okno: można je zwinąć albo powiększyć na cały ekran, a pasek zadań na dole jest menu.</p>
       </div>
       <span class="d95-picture"><img src="../demo/media/evening.webp" width="1280" height="960" alt="Sześć kolorowych kul na czerwono-białej szachownicy w wieczornym świetle, środkowa jest lustrem"></span>
@@ -67,17 +67,19 @@
   <section class="d95-window" id="code">
     <h2><img src="../icons/term-16.png" alt="">Równanie</h2>
     <div class="d95-body d95-read">
-      <p>Najważniejszy fragment, trochę skrócony. Działa dla 200 000 promieni naraz, dlatego nie ma tu pętli po pikselach:</p>
-      <pre class="d95-screen" tabindex="0" role="group" aria-label="Równanie">def nearest(o, d):
-    best = np.full(len(d), np.inf)
-    for c, r in BALLS:
-        oc = o - c
-        b = (oc * d).sum(-1)
-        h = b * b - ((oc * oc).sum(-1) - r * r)
-        t = -b - np.sqrt(np.maximum(h, 0))
-        hit = (h &gt; 0) &amp; (t &gt; 1e-3) &amp; (t &lt; best)
-        best[hit] = t[hit]
-    return best</pre>
+      <p>Najważniejszy fragment, trochę skrócony. Klatka zaczyna się od pół miliona promieni i każdy z nich zadaje to pytanie:</p>
+      <pre class="d95-screen" tabindex="0" role="group" aria-label="Równanie">function nearest(o, d) {
+  let far = Infinity;
+  for (const b of BALLS) {
+    const x = o[0] - b.x, y = o[1] - b.y, z = o[2] - b.z;
+    const p = x * d[0] + y * d[1] + z * d[2];
+    const h = p * p - (x * x + y * y + z * z - b.r * b.r);
+    if (h &lt;= 0) continue; // the ray passes by
+    const t = -p - Math.sqrt(h);
+    if (t &gt; 0.001 &amp;&amp; t &lt; far) far = t;
+  }
+  return far;
+}</pre>
     </div>
   </section>
 
@@ -103,8 +105,8 @@
       <p>Wszystko jest w repozytorium:</p>
       <div class="d95-paper">
         <ul class="d95-tree">
-          <li><details open><summary>tools</summary><ul><li>make_media.py</li></ul></details></li>
-          <li><details open><summary>demo</summary><ul><li>media</li></ul></details></li>
+          <li><details open><summary>tools</summary><ul><li>make_media.mjs</li></ul></details></li>
+          <li><details open><summary>demo</summary><ul><li>balls.mjs</li><li><details><summary>media</summary><ul><li>spheres.mp4</li><li>evening.webp</li></ul></details></li></ul></details></li>
           <li><details open><summary>examples</summary><ul><li>page.html</li><li>page.pl.html</li></ul></details></li>
         </ul>
       </div>

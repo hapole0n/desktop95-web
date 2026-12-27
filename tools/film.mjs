@@ -6,7 +6,7 @@
 // The page is not filmed while it runs. Its clock stands still, every frame moves it on by 1/25 of a second: timers, animations and
 // films inside the page. Then a picture is taken, however long that lasts. So a slow computer gives the same film as a fast one.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
@@ -47,7 +47,9 @@ class Stage {
       await this.page.clock.runFor(1000 / FPS);
       await this.page.evaluate((ms) => window.stage.step(ms), 1000 / FPS);
       const file = join(this.folder, `${String(this.n++).padStart(4, "0")}.png`);
-      if (!existsSync(file)) await this.page.screenshot({ path: file }); // after an interruption only the missing frames are taken
+      if (existsSync(file)) continue; // after an interruption only the missing frames are taken
+      await this.page.screenshot({ path: `${file}.part`, type: "png" });
+      renameSync(`${file}.part`, file);
     }
   }
 

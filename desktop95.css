@@ -201,6 +201,7 @@
 .d95 .d95-status { flex: none; display: flex; gap: 2px; margin: 2px 0 0; }
 .d95 .d95-status > * { min-height: 18px; margin: 0; padding: 1px 5px 2px; box-shadow: var(--d95-thin); white-space: nowrap; overflow: hidden; }
 .d95 .d95-status > :first-child { flex: 1; }
+.d95 .d95-status:has(~ .d95-grip) > :last-child { padding-right: 18px; } /* the ridges in the corner */
 .d95 .d95-toolbar { flex: none; display: flex; flex-wrap: wrap; gap: 1px 0; padding: 3px 2px; }
 .d95 .d95-toolbar > hr { width: 8px; height: auto; margin: 0; box-shadow: none; }
 .d95 .d95-toolbar button { min-width: 0; min-height: 22px; padding: 2px 4px 3px; }

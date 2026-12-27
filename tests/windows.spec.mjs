@@ -225,6 +225,13 @@ test("a damaged memory does not hurt", async ({ page }) => {
   expect(b).toEqual({ x: 1220, y: 0, width: 160, height: 60 }); // pulled back to the desktop
 });
 
+test("on a small desktop every window begins inside of it", async ({ page }) => {
+  await page.setViewportSize({ width: 660, height: 300 });
+  await show(page, TWO);
+  const b = await box(win(page, "two"));
+  expect([b.x + b.width, b.y + b.height]).toEqual([660, 300 - 28]);
+});
+
 test("a smaller browser window leaves every title in reach", async ({ page }) => {
   await show(page, TWO.replace('data-x="400"', 'data-x="900"'));
   await page.setViewportSize({ width: 700, height: 400 });

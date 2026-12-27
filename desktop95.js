@@ -562,7 +562,7 @@ class Desk {
     for (const v of usual) v.node.hidden = true;
     for (const v of open.sort((a, b) => (old[a.id]?.z ?? 0) - (old[b.id]?.z ?? 0))) {
       const m = old[v.id];
-      if (m) Object.assign(v.box, m.box);
+      if (m?.box?.x !== undefined) { Object.assign(v.box, m.box); v.kept = true; }
       v.open({ calm: true });
       if (m ? m.max : has(v, "data-maximized")) v.maximize(true);
       if (m ? m.state === "minimized" : has(v, "data-minimized")) { v.node.hidden = true; v.state = "minimized"; }
@@ -601,11 +601,12 @@ class Desk {
     return this.add(node).open();
   }
 
-  /** The first place of a window: what the page asks for, or a cascade beside the shortcuts. */
+  /** The first place of a window: what the page asks for, or a cascade beside the shortcuts, but always the whole window on the desktop. */
   lay(v) {
+    if (v.kept) { v.place(); return; } // where the visitor left it
     const n = this.wins.filter((o) => o.placed).length - 1, { offsetWidth: W, offsetHeight: H } = this.area, { x, y, w } = v.box, step = (n % 7) * 22;
     if (w === undefined && v.node.offsetWidth > W - 8) v.box.w = W - 8;
-    v.place({ x: x ?? within((this.icons ? 92 : 12) + step, 0, W - v.node.offsetWidth), y: y ?? within(12 + step, 0, H - v.node.offsetHeight) });
+    v.place({ x: within(x ?? (this.icons ? 92 : 12) + step, 0, W - v.node.offsetWidth), y: within(y ?? 12 + step, 0, H - v.node.offsetHeight) });
   }
 
   activate(v) {

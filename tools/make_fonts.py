@@ -68,13 +68,15 @@ def build(source: Path, family: str, style: str, file: str, size: int) -> None:
         if code > 0x7F and bytes(mask) == unknown:
             continue
         w, h = mask.size
+        rows = [[bool(mask.getpixel((x, y))) for x in range(w)] for y in range(h)]
+        ink = [x for x in range(w) if any(row[x] for row in rows)]
         name, wide = f"u{code:04X}", round(font.getlength(chr(code)))
         # FreeType rounds some letters to one side, "w" and "j" by a whole pixel: "partswith". The free space is shared evenly again.
-        spare = wide - w - 2 * left  # free pixels on the right minus those on the left
-        if abs(spare) >= 2:
-            left += int(spare / 2)
+        if ink:
+            before, after = left + ink[0], wide - left - ink[-1] - 1
+            left += int((after - before) / 2)
         names[code] = name
-        glyphs[name] = outline([[bool(mask.getpixel((x, y))) for x in range(w)] for y in range(h)], left, top)
+        glyphs[name] = outline(rows, left, top)
         metrics[name] = (wide * UNIT, 0)
     fb = FontBuilder(size * UNIT, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))

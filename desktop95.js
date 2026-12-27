@@ -320,6 +320,7 @@ class Frame {
     node.classList.add("d95-window");
     node.setAttribute("aria-labelledby", title);
     if (node.tagName !== "DIALOG") { node.setAttribute("role", "region"); node.tabIndex = -1; }
+    for (const t of ["load", "toggle"]) node.addEventListener(t, () => this.overflow(), true); // a picture has arrived, a branch of a tree was opened
     upgrade(node);
   }
 
@@ -353,7 +354,15 @@ class Win extends Frame {
     this.sys.addEventListener("dblclick", () => this.close());
     this.head.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) this.maximize(); });
     node.addEventListener("pointerdown", () => { if (home.active !== this) home.activate(this); }, true);
-    node.addEventListener("focusin", () => { if (home.active !== this) home.activate(this); });
+    node.addEventListener("focusin", (e) => { if (home.active !== this) home.activate(this); if (e.target.matches(":focus-visible")) requestAnimationFrame(() => this.reach(e.target)); });
+  }
+
+  /** The keyboard never works outside of the desktop: a window that hangs over the edge comes back as far as needed. */
+  reach(n) {
+    if (n === this.node || this.max || this.home.phone) return;
+    const a = this.home.area.getBoundingClientRect(), b = n.getBoundingClientRect(), k = this.home.scale, back = (lo, hi, from, to) => (hi > to ? to - hi : lo < from ? from - lo : 0) / k;
+    const dx = back(b.left, b.right, a.left, a.right), dy = back(b.top, b.bottom, a.top, a.bottom);
+    if (dx || dy) this.place({ x: this.box.x + dx, y: this.box.y + dy });
   }
 
   /** A click beside a dialog: its title blinks, so that everybody sees what waits for an answer. */
@@ -511,8 +520,7 @@ class Desk {
     this.area = make("div", { class: "d95-area" }, [...root.childNodes]);
     this.tasks = make("div", { class: "d95-tasks", role: "group", "aria-label": w("windows") });
     this.voice = make("div", { class: "d95-say", role: "status" });
-    const tray = this.bar.querySelector(":scope > .d95-tray");
-    if (tray) tray.before(this.tasks); else this.bar.append(this.tasks);
+    this.bar.insertBefore(this.tasks, this.bar.querySelector(":scope > .d95-tray"));
     this.bar.setAttribute("aria-label", this.bar.getAttribute("aria-label") || w("taskbar"));
     this.bar.hidden = root.dataset.taskbar === "off";
     taskbar(this.bar);
@@ -748,11 +756,14 @@ class Page {
 
   /** What is not in the HTML is made here: the taskbar, a button for every section, the start menu. */
   nav() {
-    const { root } = this, named = () => this.wins.map((v) => [v.node.id, v.title, v.icon]);
+    const { root } = this, words = (a) => { if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3))); };
     this.bar = root.querySelector(":scope > .d95-taskbar") || root.appendChild(make("nav", { class: "d95-taskbar", "aria-label": word(root, "sections") }));
     let tasks = this.bar.querySelector(":scope > .d95-tasks");
-    if (!tasks) { tasks = make("div", { class: "d95-tasks" }, named().map(([id, title, icon]) => make("a", { href: `#${id}` }, icon && make("img", { src: icon, alt: "" }), title))); const tray = this.bar.querySelector(":scope > .d95-tray"); if (tray) tray.before(tasks); else this.bar.append(tasks); }
-    for (const a of tasks.children) if (!a.querySelector("span")) a.append(make("span", {}, [...a.childNodes].filter((n) => n.nodeType === 3)));
+    if (!tasks) {
+      tasks = make("div", { class: "d95-tasks" }, this.wins.map((v) => make("a", { href: `#${v.node.id}` }, v.icon && make("img", { src: v.icon, alt: "" }), v.title)));
+      this.bar.insertBefore(tasks, this.bar.querySelector(":scope > .d95-tray"));
+    }
+    for (const a of tasks.children) words(a);
     if (!this.bar.querySelector(":scope > .d95-start")) this.bar.prepend(make("ul", { class: "d95-start", "data-side": document.title.split(/[,:|-]/)[0].trim() }, [...tasks.children].map((a) => make("li", {}, make("a", { href: a.getAttribute("href") }, a.querySelector("img")?.cloneNode(), a.textContent.trim())))));
     taskbar(this.bar);
   }

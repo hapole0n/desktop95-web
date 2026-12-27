@@ -152,6 +152,18 @@ test.describe("with the keyboard", () => {
   });
 });
 
+test("Tab into the part of a window that hangs over the edge brings the window back, the desktop itself never scrolls", async ({ page }) => {
+  await show(page, TWO);
+  await page.evaluate(() => { const w = Desktop95.desks[0].find("two"); document.querySelector("#in-two").style.marginLeft = "180px"; w.place({ x: 1100, y: 600 }); });
+  await win(page, "two").focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
+  await expect(page.locator("#in-two")).toBeFocused();
+  await expect(page.locator("#in-two")).toBeInViewport({ ratio: 1 });
+  const b = await box(page.locator("#in-two"));
+  expect(b.y + b.height).toBeLessThanOrEqual(720 - 28);
+  expect(await page.evaluate(() => [document.body, document.querySelector(".d95-area")].map((n) => n.scrollLeft + n.scrollTop))).toEqual([0, 0]);
+});
+
 test("minimize goes to the taskbar and comes back from there", async ({ page }) => {
   await show(page, TWO);
   await page.getByRole("button", { name: "Minimize two" }).click();

@@ -218,9 +218,9 @@
 /* ---------- 6. Desktop: the windows lie on it and move ---------- */
 .d95-desktop { position: relative; min-height: 320px; padding: 8px; background: var(--d95-desk); }
 body.d95-desktop { margin: 0; min-height: 100vh; }
-.d95-desktop[data-ready] { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.d95-desktop[data-ready] { display: flex; flex-direction: column; padding: 0; overflow: clip; } /* clip: hidden would still scroll when the focus goes over the edge */
 body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
-.d95-area { flex: 1; min-height: 0; position: relative; overflow: hidden; isolation: isolate; } /* the menus of the taskbar lie above all windows */
+.d95-area { flex: 1; min-height: 0; position: relative; overflow: clip; isolation: isolate; } /* the menus of the taskbar lie above all windows */
 .d95-area > .d95-window { position: absolute; width: max-content; max-width: min(460px, 100%); max-height: 100%; margin: 0; }
 .d95-area > .d95-window:not(.is-active) > .d95-title, .d95-page[data-ready] .d95-window:not(.is-active, dialog) > .d95-title, .d95 dialog.is-idle > .d95-title { background: var(--d95-idle); color: var(--d95-idle-ink); }
 .d95-area > .d95-window.is-max { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
@@ -234,7 +234,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95-grip[data-way="se"] { width: 16px; height: 16px; cursor: nwse-resize; }
 .d95-grip svg { position: absolute; right: 4px; bottom: 4px; width: 12px; height: 12px; display: none; }
 .d95-status ~ .d95-grip svg { display: block; } /* the ridges belong to windows with a status bar */
-:is(.is-max, [data-fixed]) > .d95-grip, .is-phone .d95-grip { display: none; }
+:is(.is-max, [data-fixed]) > .d95-grip, .is-phone :is(.d95-grip, [data-do="maximize"]) { display: none; }
 .d95-fly { position: absolute; z-index: 99990; width: 100px; height: var(--d95-bar); background: var(--d95-title); transform-origin: 0 0; pointer-events: none; }
 .d95-switch { position: absolute; z-index: 99985; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 12px 14px; background: var(--d95-face); box-shadow: var(--d95-frame); text-align: center; pointer-events: none; }
 .d95-switch > div { display: flex; justify-content: center; }

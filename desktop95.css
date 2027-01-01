@@ -443,6 +443,9 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 .d95-start li.is-open > ul { position: static; padding: 0 0 0 14px; box-shadow: none; } /* there is no room beside the start menu */
 }
 @media (max-width: 640px) and (resolution: 2dppx) { .d95 { --d95-zoom: 1.5; } }
+@media (max-width: 640px) and (resolution: 4dppx) { .d95 { --d95-zoom: 1.5; } }
+@media (max-width: 640px) and (resolution: 2.5dppx) { .d95 { --d95-zoom: 1.6; } }
+@media (max-width: 640px) and (resolution: 2.8125dppx) { .d95 { --d95-zoom: 1.42223; } }
 @media (max-width: 640px) and (resolution: 2.625dppx) { .d95 { --d95-zoom: 1.52381; } }
 @media (max-width: 640px) and (resolution: 2.75dppx) { .d95 { --d95-zoom: 1.45455; } }
 @media (max-width: 640px) and (resolution: 3.5dppx) { .d95 { --d95-zoom: 1.42858; } }
@@ -453,6 +456,9 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 @media (forced-colors: active) { /* shadows disappear in high contrast, so the edges become lines */
   .d95 :is(.d95-window, .d95-menu, .d95-menubar ul, .d95-paper, .d95-list, .d95-tip, .d95-switch, .d95-tray, button, input, select, textarea, [role="tab"], [role="tabpanel"], .d95-tasks > *) { border: 1px solid; }
   .d95-taskbar { border-top: 1px solid; }
+  .d95 progress { border: 1px solid; }
+  .d95 progress::-webkit-progress-value { forced-color-adjust: none; background: Highlight; }
+  .d95 progress::-moz-progress-bar { forced-color-adjust: none; background: Highlight; }
   .d95 :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { appearance: auto; clip-path: none; }
   .d95 :is(input[type="checkbox"], input[type="radio"])::before, .d95 input[type="radio"]::after { display: none; }
   .d95 :is([aria-selected="true"], [aria-pressed="true"], [aria-current], .is-active > .d95-title) { forced-color-adjust: none; background: Highlight; color: HighlightText; }

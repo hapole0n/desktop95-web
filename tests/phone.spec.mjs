@@ -55,7 +55,7 @@ test("everything that can be touched is at least 24 pixels high and wide", async
 });
 
 test("the pixels are even: one pixel of the desktop is a whole number of real ones", async ({ browser }) => {
-  for (const deviceScaleFactor of [2, 2.625, 2.75, 3, 3.5]) {
+  for (const deviceScaleFactor of [2, 2.25, 2.5, 2.625, 2.75, 2.8125, 3, 3.5, 3.75, 4]) {
     const context = await browser.newContext({ ...PHONE, deviceScaleFactor, baseURL: process.env.D95_URL }), page = await context.newPage();
     await page.goto("/hello.html");
     await page.waitForSelector("[data-ready]");

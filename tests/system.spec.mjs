@@ -40,7 +40,14 @@ test("dark mode is followed, unless the page chooses", async ({ page }) => {
 test("in high contrast the edges are lines", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await show(page, WIN.replace("data-closed", ""));
-  for (const css of ["#w", "#w button:not(.d95-title *)", "#w input"]) expect(await page.locator(css).first().evaluate((n) => getComputedStyle(n).borderTopStyle)).toBe("solid");
+  for (const css of ["#w", "#w button:not(.d95-title *)", "#w input", "#w progress"]) expect(await page.locator(css).first().evaluate((n) => getComputedStyle(n).borderTopStyle)).toBe("solid");
+});
+
+test("the light lines: a window has light grey outside and white inside, a button the other way round", async ({ page }) => {
+  await show(page, WIN.replace("data-closed", ""));
+  const light = (css) => page.locator(css).first().evaluate((n) => [...getComputedStyle(n).boxShadow.matchAll(/rgb\((\d+), \d+, \d+\) \d+px/g)].map((m) => +m[1])); // the two lines at the top and on the left
+  expect(await light("#w")).toEqual([223, 255]);
+  expect(await light("#w .d95-body button")).toEqual([255, 223]);
 });
 
 test("nothing outside of class d95 is touched", async ({ page }) => {

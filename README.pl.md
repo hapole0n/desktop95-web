@@ -151,6 +151,7 @@ Poza tym Chromium na Linuksie zaokrągla szerokość każdej litery do całych p
 wiersz o długości 330 pikseli miał od 322 do 347. Teraz każda litera stoi na środku swojej szerokości, a `text-rendering: geometricPrecision` daje 330 na
 wszystkich sześciu zmierzonych ekranach, w najgorszym przypadku 329,6. Czcionki powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.py).
 Mają 435 znaków: alfabet łaciński z literami polskimi, czeskimi, węgierskimi i tureckimi oraz cyrylicę, od ukraińskiej po serbską.
+Gdzie system wygładza litery w kolorach ekranu LCD, jak domyślnie Windows, mają one cienkie kolorowe krawędzie.
 
 ## Rozmiar i szybkość
 
@@ -181,6 +182,7 @@ Gdy te same rdzenie były zajęte innymi programami, trwało to mniej więcej dw
 | podmenu rozwijały się wewnątrz menu Start | testy pytały, czy je widać, a nie gdzie, wyszło to dopiero na filmie z tej strony | otwierają się obok menu, test mierzy ich położenie |
 | długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
 | obrazy testowe w skali 2x nie miały więcej pikseli niż w skali 1x | dziewięć z jedenastu par było co do bajta tym samym plikiem: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
+| trzy obrazy wzorcowe zgadzały się tutaj, a na GitHubie nie | tamten system wygładza litery w kolorach ekranu LCD | testy wyłączają to opcją `--disable-lcd-text` |
 | w trybie wysokiego kontrastu znikały pasek postępu, paski przewijania i znaczniki w menu | system usuwa cienie i tła, a te części nie miały nic innego. Reguła dla znaczników istniała, ale nigdy nie działała, bo `:is()` nie przyjmuje `::before` | znaczniki i pasek postępu mają kolory systemu, paski przewijania rysuje przeglądarka, sprawdzają to dwa testy |
 | na końcu długiej strony niebieski bywał tytuł niewłaściwego okna | jeden test nie przeszedł w 17 z 60 uruchomień: dwa obiekty `IntersectionObserver` zgłaszają się w tej samej chwili, a przeglądarka nie gwarantuje kolejności | każdy zapisuje tylko to, co sam widzi, decyduje jedna wspólna funkcja, a test wymusza odwrotną kolejność |
 

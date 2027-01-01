@@ -153,7 +153,8 @@ At first the spaces were uneven: "partswith", "everywindow". There were two reas
 when a page is enlarged: on the screens of phones a line of 330 pixels was 322 to 347 long. Now every letter stands in the middle of its
 width, and `text-rendering: geometricPrecision` gives 330 on the six screens that were measured, 329.6 in the worst case.
 [tools/make_fonts.py](tools/make_fonts.py) makes the fonts from the Liberation fonts. They have 435 characters: Latin with the letters of
-Polish, Czech, Hungarian and Turkish, and Cyrillic from Ukrainian to Serbian.
+Polish, Czech, Hungarian and Turkish, and Cyrillic from Ukrainian to Serbian. Where the system smooths letters in the colours of an
+LCD screen, as Windows does by default, they get thin coloured edges.
 
 ## Size and speed
 
@@ -184,6 +185,7 @@ When other programs kept the same cores busy, it took about twice as long. Sizes
 | submenus unfolded inside the start menu | the tests asked whether they can be seen, not where, it showed only in the film of this page | they open beside the menu, a test measures the place |
 | the long page moved a little when the script arrived | the test of the layout shift measured 0.0016: buttons under the film, start button, clock | the style sheet keeps their places free, the test allows less than 0.001 |
 | the test pictures at 2x had no more pixels than those at 1x | nine of eleven pairs were the same file to the byte: Playwright saves one pixel for a CSS pixel unless it is told otherwise | the pictures keep the real pixels of the screen, 2x for the desktop, 3x for the phone |
+| three golden pictures were right here and wrong on GitHub | the system there smooths letters in the colours of an LCD screen | the tests switch it off with `--disable-lcd-text` |
 | in high contrast the progress bar, the scroll bars and the check marks in menus were gone | the system takes shadows and backgrounds away, and these parts had nothing else. For the check marks there was a rule that never worked, because `:is()` does not accept `::before` | the marks and the progress bar have the colours of the system, the scroll bars are those of the browser, two tests look at them |
 | at the end of a long page the wrong title was sometimes blue | one test failed in 17 of 60 runs: two `IntersectionObserver` objects report in the same moment, and the browser does not promise an order | each one writes down only what it sees, one common function decides, a test forces the other order |
 

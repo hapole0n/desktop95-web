@@ -39,32 +39,38 @@ test("dark mode is followed, unless the page chooses", async ({ page }) => {
 
 test("in high contrast the edges are lines", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  await show(page, WIN.replace("data-closed", ""));
-  for (const css of ["#w", "#w button:not(.d95-title *)", "#w input", "#w progress"]) expect(await page.locator(css).first().evaluate((n) => getComputedStyle(n).borderTopStyle)).toBe("solid");
+  await show(page, `${WIN.replace("data-closed", "")}<nav class="d95-taskbar"><ul class="d95-start"><li><button>more</button><ul id="sub"><li><a href="#w">w</a></li></ul></li></ul></nav>`);
+  for (const css of ["#w", "#w button:not(.d95-title *)", "#w input", "#w progress", "#sub"]) expect(await page.locator(css).first().evaluate((n) => getComputedStyle(n).borderTopStyle)).toBe("solid");
   const bar = () => page.evaluate(() => getComputedStyle(document.documentElement, "::-webkit-scrollbar").width);
   expect(await bar()).toBe("auto"); // shadows and patterns disappear, so the scroll bars are those of the browser
   await page.emulateMedia({ forcedColors: "none" });
   expect(await bar()).toBe("16px");
 });
 
-test("in high contrast the marks in menus and trees can be seen", async ({ page }) => {
+test("in high contrast the marks in menus and trees, the chosen line and the progress bar can be seen", async ({ page }) => {
   await show(page, `<section class="d95-window" id="w"><h2>w</h2><ul class="d95-menubar" aria-label="m"><li><button>View</button><ul><li><button data-check="on">checked</button></li><li><button>more</button><ul><li><button>x</button></li></ul></li>
-    <li><button disabled>off</button></li></ul></li></ul><ul class="d95-tree"><li><details><summary>closed</summary><ul><li>y</li></ul></details></li></ul></section>`);
-  /** How many colours a small area of the page shows. One colour: there is nothing to be seen. */
+    <li><button disabled>off</button></li><li><a href="#w">link</a></li></ul></li></ul><progress value="1" max="2" aria-label="half"></progress><ul class="d95-tree"><li><details><summary>closed</summary><ul><li>y</li></ul></details></li></ul></section>`);
+  /** The colours of a small area of the page. Only one: there is nothing to be seen. */
   const colours = async (css, place) => {
     const b = await page.locator(css).boundingBox(), png = await page.screenshot({ clip: place(b) });
-    return page.evaluate(async (code) => { const i = new Image(); i.src = `data:image/png;base64,${code}`; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return new Set(new Uint32Array(c.getImageData(0, 0, i.width, i.height).data.buffer)).size; }, png.toString("base64"));
+    return page.evaluate(async (code) => { const i = new Image(); i.src = `data:image/png;base64,${code}`; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return [...new Set(new Uint32Array(c.getImageData(0, 0, i.width, i.height).data.buffer))]; }, png.toString("base64"));
   };
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ forcedColors: "active", colorScheme });
     await page.locator(".d95-menubar > li > button").press("ArrowDown"); // the menu is open, its first item has the focus
     const middle = (b) => b.y + b.height / 2 - 4;
-    expect(await colours('[data-check="on"]', (b) => ({ x: b.x + 8, y: middle(b), width: 7, height: 7 })), `${colorScheme}: check mark`).toBe(2);
-    expect(await colours('[aria-haspopup]:has(+ ul [role="menuitem"]):not(.d95-menubar > li > *)', (b) => ({ x: b.x + b.width - 12, y: middle(b), width: 4, height: 7 })), `${colorScheme}: arrow`).toBe(2);
+    expect(await colours('[data-check="on"]', (b) => ({ x: b.x + 8, y: middle(b), width: 7, height: 7 })), `${colorScheme}: check mark`).toHaveLength(2);
+    expect(await colours('[aria-haspopup]:has(+ ul [role="menuitem"]):not(.d95-menubar > li > *)', (b) => ({ x: b.x + b.width - 12, y: middle(b), width: 4, height: 7 })), `${colorScheme}: arrow`).toHaveLength(2);
     const [on, off] = await page.evaluate(() => ['[data-check="on"]', '[aria-disabled="true"]'].map((c) => getComputedStyle(document.querySelector(c)).color));
     expect(off, `${colorScheme}: disabled`).not.toBe(on);
+    const edge = (b) => ({ x: b.x + 3, y: middle(b), width: 3, height: 7 }); // left of the words and of the check mark
+    for (const css of ['[data-check="on"]', '[role="menuitem"][href]']) { // a button and a link
+      await page.locator(css).focus();
+      expect(await colours(css, edge), `${colorScheme}: the line with the focus, ${css}`).not.toEqual(await colours('[aria-disabled="true"]', edge));
+    }
     await page.keyboard.press("Escape");
-    expect(await colours("summary", (b) => ({ x: b.x + 1, y: b.y + b.height / 2 - 3, width: 7, height: 6 })), `${colorScheme}: plus`).toBe(2);
+    expect(await colours("summary", (b) => ({ x: b.x + 1, y: b.y + b.height / 2 - 3, width: 7, height: 6 })), `${colorScheme}: plus`).toHaveLength(2);
+    expect(await colours("progress", (b) => ({ x: b.x + b.width / 2 - 4, y: b.y + 6, width: 8, height: 6 })), `${colorScheme}: the end of the progress bar`).toHaveLength(2);
   }
 });
 

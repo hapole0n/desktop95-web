@@ -447,7 +447,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 .d95-start.d95-menu { max-height: calc(100vh / var(--d95-zoom) - 44px); overflow-y: auto; }
   .d95 .d95-start li.is-open > ul { position: static; padding: 0 0 0 14px; box-shadow: none; } /* there is no room beside the start menu */
 }
-@media (max-width: 640px) and (resolution: 1dppx) { .d95 { --d95-zoom: 1; } } /* a narrow window on an ordinary screen */
+@media (max-width: 640px) and (resolution: 1dppx) { .d95 { --d95-zoom: 1; --d95-read: 16px/24px var(--d95-font); --d95-sub: 700 16px/22px var(--d95-font); } } /* a narrow window on an ordinary screen: nothing is enlarged, so long texts keep their size */
 @media (max-width: 640px) and (resolution: 2dppx) { .d95 { --d95-zoom: 1.5; } }
 @media (max-width: 640px) and (resolution: 4dppx) { .d95 { --d95-zoom: 1.5; } }
 @media (max-width: 640px) and (resolution: 2.5dppx) { .d95 { --d95-zoom: 1.6; } }
@@ -460,7 +460,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 /* ---------- 15. Wishes of the system ---------- */
 @media (prefers-reduced-motion: reduce) { .d95 progress:indeterminate { animation: none; background-size: 100% 14px; } }
 @media (forced-colors: active) { /* shadows disappear in high contrast, so the edges become lines */
-  .d95 :is(.d95-window, .d95-menu, .d95-menubar ul, .d95-paper, .d95-list, .d95-tip, .d95-switch, .d95-tray, button, input, select, textarea, [role="tab"], [role="tabpanel"], .d95-tasks > *) { border: 1px solid; }
+  .d95 :is(.d95-window, .d95-menu, .d95-menu ul, .d95-menubar ul, .d95-paper, .d95-list, .d95-tip, .d95-switch, .d95-tray, button, input, select, textarea, [role="tab"], [role="tabpanel"], .d95-tasks > *) { border: 1px solid; }
   .d95-taskbar { border-top: 1px solid; }
   .d95 progress { border: 1px solid; }
   .d95 progress::-webkit-progress-value { forced-color-adjust: none; background: Highlight; }
@@ -468,8 +468,9 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress, select:not([multiple], [size])) { appearance: auto; clip-path: none; }
   .d95 :is(input[type="checkbox"], input[type="radio"])::before, .d95 input[type="radio"]::after { display: none; }
   .d95 :is([aria-selected="true"], [aria-pressed="true"], [aria-current], .is-active > .d95-title) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .d95 :is(.d95-menu, .d95-menubar ul) [aria-checked]::before, .d95 :is(.d95-menu, .d95-menubar ul) [aria-haspopup]::after { forced-color-adjust: none; background: ButtonText; }
+  .d95 :is(.d95-menu, .d95-menubar ul) [aria-checked]::before, .d95 :is(.d95-menu, .d95-menubar ul) [aria-haspopup]::after { forced-color-adjust: none; background: var(--sign, ButtonText); }
   .d95 :is(.d95-menu, .d95-menubar ul) [aria-disabled="true"] { color: GrayText; }
+  .d95 :is(.d95-menubar, .d95-menu) .is-open > :is(button, a), .d95 .d95-menubar > li > :is(button, a):focus-visible, .d95 :is(.d95-menu, .d95-menubar ul) :is(button, a):is(:focus, :hover) { forced-color-adjust: none; background: Highlight; color: HighlightText; --sign: HighlightText; } /* without this nobody sees where the focus is */
   .d95 .d95-tree summary::before { forced-color-adjust: none; --d95-paper: Canvas; --d95-paper-ink: CanvasText; border-color: CanvasText; }
 }
 @media print {

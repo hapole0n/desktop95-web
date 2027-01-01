@@ -13,7 +13,7 @@
 
 desktop95-web robi ze zwykłego HTML-a pulpit z 1995 roku: okna, które można przesuwać, pasek zadań, menu, pola, filmy i zdjęcia.
 Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają 10 KB i 18 KB. Nie potrzebuje frameworka ani kompilacji.
-Film powyżej pokazuje stronę demonstracyjną z tego repozytorium, [index.html](index.html).
+Film powyżej pokazuje stronę demonstracyjną z tego repozytorium, [index.html](index.html). Można ją [wypróbować w przeglądarce](https://hapole0n.github.io/desktop95-web/).
 
 ## Okno w minutę
 
@@ -131,8 +131,8 @@ szarym, dlatego tutaj jest biały na ciemniejszym tle. Tabelę liczy w przegląd
 
 Jeden piksel z 1995 roku musi zająć całkowitą liczbę prawdziwych pikseli, inaczej linie i ikony są nierówne. Dlatego arkusz stylów dobiera powiększenie
 do ekranu, od 1,33 do 1,6 raza: 1,33 na ekranie z trzema prawdziwymi pikselami na piksel CSS, 1,5 na ekranie z dwoma. Test sprawdza dziesięć rodzajów
-ekranów. Przyciski, pola, menu, karty, listy i skróty mają dla palca co najmniej 24 piksele wysokości i szerokości, co mierzy osobny test. Linki w tekście
-i w tabeli są niższe, mają od 17 do 19 pikseli.
+ekranów. Na telefonie trzymanym pionowo przyciski, pola, menu, karty, listy i skróty mają co najmniej 24 piksele wysokości i szerokości, co mierzy osobny
+test. Na telefonie trzymanym poziomo i na tablecie najmniejsze przyciski mają 24 x 22 piksele. Linki w tekście i w tabeli są niższe, mają od 17 do 19 pikseli.
 
 ## Jak dokładny jest ten wygląd
 
@@ -156,8 +156,8 @@ Mają 435 znaków: alfabet łaciński z literami polskimi, czeskimi, węgierskim
 
 | Plik | Po spakowaniu (gzip) | Bez pakowania |
 |---|---:|---:|
-| `desktop95.css` | 9,8 KB | 43,0 KB |
-| `desktop95.js` z komentarzami | 17,6 KB | 55,1 KB |
+| `desktop95.css` | 9,9 KB | 43,5 KB |
+| `desktop95.js` z komentarzami | 17,6 KB | 55,2 KB |
 | pikselowe litery, opcjonalnie | | 41,4 KB w 6 plikach |
 
 | Okna na stronie | Pulpit | Długa strona |

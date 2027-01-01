@@ -13,7 +13,7 @@
 
 desktop95-web turns plain HTML into a desktop from 1995: windows that move, a taskbar, menus, fields, films and photos.
 It is **one CSS file and one JavaScript file**, 10 KB and 18 KB packed, without a framework and without a build.
-The film above is the demo page of this repository, [index.html](index.html).
+The film above is the demo page of this repository, [index.html](index.html). You can [try it in the browser](https://hapole0n.github.io/desktop95-web/).
 
 ## A window in one minute
 
@@ -132,8 +132,8 @@ grey, so here it is white on a darker grey. [demo/accessibility.html](demo/acces
 
 One pixel of 1995 has to cover a whole number of real pixels, or lines and icons get uneven. So the style sheet chooses the enlargement by
 the screen, from 1.33 to 1.6: 1.33 on a screen with three real pixels for a CSS pixel, 1.5 on a screen with two. A test checks ten kinds of
-screens. Buttons, fields, menus, tabs, lists and shortcuts are at least 24 pixels high and wide for a finger, a test measures it. Links
-inside a text or a table are lower, 17 to 19 pixels.
+screens. On a phone held upright buttons, fields, menus, tabs, lists and shortcuts are at least 24 pixels high and wide, a test measures it. On
+a phone held sideways and on a tablet the smallest buttons have 24 x 22. Links inside a text or a table are lower, 17 to 19 pixels.
 
 ## How exact it is
 
@@ -159,8 +159,8 @@ Polish, Czech, Hungarian and Turkish, and Cyrillic from Ukrainian to Serbian.
 
 | File | Packed (gzip) | As it is |
 |---|---:|---:|
-| `desktop95.css` | 9.8 KB | 43.0 KB |
-| `desktop95.js`, with its comments | 17.6 KB | 55.1 KB |
+| `desktop95.css` | 9.9 KB | 43.5 KB |
+| `desktop95.js`, with its comments | 17.6 KB | 55.2 KB |
 | pixel letters, optional | | 41.4 KB in 6 files |
 
 | Windows on the page | Desktop | Long page |

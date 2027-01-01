@@ -760,7 +760,8 @@ class Page {
     });
     root.addEventListener("keydown", (e) => { const v = this.wins.find((o) => o.max); if (e.key === "Escape" && v && !e.defaultPrevented && !root.querySelector("dialog[open]")) { v.maximize(false); v.buttons.maximize?.focus(); } });
     root.dataset.ready = "";
-    this.activate(this.holder(address()) || this.wins[0]);
+    const first = this.holder(address());
+    if (first) this.reveal(first); else this.activate(this.wins[0]);
   }
 
   /** What is not in the HTML is made here: the taskbar, a button for every section, the start menu. */
@@ -857,7 +858,7 @@ function player(box) {
   v.after(make("div", { class: "d95-play", role: "group", "aria-label": v.getAttribute("aria-label") }, run, button(box, "stop", () => { v.currentTime = 0; }), track, clock, loud, full));
   show();
   if (!v.hasAttribute("data-autoplay")) return;
-  v.muted = true; // data-autoplay: plays only while it is on the screen, and never when the visitor asked for less motion
+  v.muted = true; // data-autoplay: plays only while it is on the screen, and does not begin by itself when the visitor asked for less motion
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!stopped && !calm()) v.play().catch(() => {}); }, { threshold: 0.35 }).observe(v);
 }
 

@@ -15,4 +15,4 @@
   --d95-sub: 700 15px/22px "Okna Read", "Liberation Sans", Arial, Helvetica, sans-serif;
   font-synthesis: none; -webkit-font-smoothing: none; text-rendering: geometricPrecision; /* the last one: letters are not moved to whole CSS pixels */
 }
-@media (max-width: 640px) { .d95 { --d95-read: 12px/18px var(--d95-font); --d95-sub: 700 12px/18px var(--d95-font); } }
+@media (max-width: 640px) and (not (resolution: 1dppx)) { .d95 { --d95-read: 12px/18px var(--d95-font); --d95-sub: 700 12px/18px var(--d95-font); } }

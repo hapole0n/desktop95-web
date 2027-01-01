@@ -67,5 +67,12 @@ test("the pixels are even: one pixel of the desktop is a whole number of real on
     const real = await pixel({ ...PHONE, deviceScaleFactor });
     expect(Math.abs(real - Math.round(real)), `${deviceScaleFactor}`).toBeLessThan(0.02);
   }
-  expect(await pixel({ ...PHONE, deviceScaleFactor: 1, isMobile: false, hasTouch: false }), "a narrow window on an ordinary screen").toBe(1);
+  const narrow = { ...PHONE, deviceScaleFactor: 1, isMobile: false, hasTouch: false, baseURL: process.env.D95_URL };
+  expect(await pixel(narrow), "a narrow window on an ordinary screen").toBe(1);
+  const context = await browser.newContext(narrow), page = await context.newPage();
+  for (const file of ["page.html", "portfolio.html"]) { // with the pixel letters and without them: nothing is enlarged here, so long texts have to keep their size
+    await page.goto(`/examples/${file}`);
+    expect(await page.locator(".d95-read p").first().evaluate((n) => parseFloat(getComputedStyle(n).fontSize)), file).toBeGreaterThanOrEqual(15);
+  }
+  await context.close();
 });

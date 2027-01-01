@@ -167,6 +167,7 @@ test("dialog: keeps the focus, answers, Escape gives null", async ({ page }) => 
   await page.locator("#ask").press("Enter");
   const dialog = page.getByRole("alertdialog", { name: "Disk" });
   await expect(dialog).toHaveAccessibleDescription("Delete 3 files?");
+  await expect(page.getByRole("banner")).toHaveCount(0); // the title bar of a dialog is not the header of the page
   await expect(dialog.getByRole("button", { name: "Yes" })).toBeFocused();
   const seen = new Set();
   for (let i = 0; i < 6; i++) { await page.keyboard.press("Tab"); seen.add(await page.evaluate(() => (document.activeElement.closest("dialog") ? "dialog" : document.activeElement.tagName))); }

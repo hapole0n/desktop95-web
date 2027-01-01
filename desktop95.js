@@ -330,7 +330,7 @@ class Frame {
     if (picture) Object.assign(picture, { alt: "", draggable: false });
     for (const [name, act] of Object.entries(buttons)) { b[name] = button(home.root, name, act, { id: `${this.id}-${name}` }); b[name].setAttribute("aria-labelledby", `${b[name].id} ${title}`); } // "Close hello.txt"
     if (sys) this.sys = make("button", { type: "button", class: "d95-sys", id: `${this.id}-menu`, "aria-label": word(home.root, "menu"), "aria-labelledby": `${this.id}-menu ${title}`, "aria-haspopup": "menu", "aria-expanded": "false" }, picture || sign("window"));
-    this.head = make("header", { class: "d95-title" }, this.sys || picture, this.heading, make("span", { class: "d95-buttons" }, Object.values(b)));
+    this.head = make("header", { class: "d95-title", role: node.tagName === "DIALOG" && "none" }, this.sys || picture, this.heading, make("span", { class: "d95-buttons" }, Object.values(b)));
     const kids = [...node.childNodes].filter((n) => n !== this.heading), part = (css) => kids.filter((n) => n.matches?.(css));
     this.body = part(".d95-body")[0];
     if (this.body) node.prepend(this.head); // nothing of the content moves: films, frames and the place of the page stay as they are

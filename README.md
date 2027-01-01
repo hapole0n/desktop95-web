@@ -160,18 +160,18 @@ Polish, Czech, Hungarian and Turkish, and Cyrillic from Ukrainian to Serbian.
 | File | Packed (gzip) | As it is |
 |---|---:|---:|
 | `desktop95.css` | 9.8 KB | 42.8 KB |
-| `desktop95.js`, with its comments | 17.5 KB | 55.1 KB |
+| `desktop95.js`, with its comments | 17.6 KB | 55.1 KB |
 | pixel letters, optional | | 41.4 KB in 6 files |
 
 | Windows on the page | Desktop | Long page |
 |---|---:|---:|
-| 1 | 3.5 ms | |
-| 10 | 12.8 ms | 4.5 ms |
-| 50 | 66.1 ms | 11.7 ms |
+| 1 | 4.4 ms | |
+| 10 | 14.5 ms | 5.2 ms |
+| 50 | 72.4 ms | 12.7 ms |
 
-From the moment the HTML is there until every window can be used, median of 21 loads, Chromium 161 on two processor cores that were shared with
-other work. Sizes, times, contrast and the lengths of that line are in [results.json](results.json), `node tools/measure.mjs` measures them
-again. CI fails when a file grows over its budget.
+From the moment the HTML is there until every window can be used, median of 21 loads, Chromium 161 on two processor cores at a quiet moment.
+When other programs kept the same cores busy, it took about twice as long. Sizes, times, contrast and the lengths of that line are in
+[results.json](results.json), `node tools/measure.mjs` measures them again. CI fails when a file grows over its budget.
 
 ## What went wrong and what I changed
 
@@ -185,6 +185,7 @@ again. CI fails when a file grows over its budget.
 | the long page moved a little when the script arrived | the test of the layout shift measured 0.0016: buttons under the film, start button, clock | the style sheet keeps their places free, the test allows less than 0.001 |
 | the test pictures at 2x had no more pixels than those at 1x | nine of eleven pairs were the same file to the byte: Playwright saves one pixel for a CSS pixel unless it is told otherwise | the pictures keep the real pixels of the screen, 2x for the desktop, 3x for the phone |
 | in high contrast the progress bar and the scroll bars were gone | the system takes shadows and patterns away, and these parts had nothing else. No test had looked at them | the progress bar has a frame and the colours of the system, the scroll bars are those of the browser, a test checks both |
+| at the end of a long page the wrong title was sometimes blue | one test failed in 17 of 60 runs: two `IntersectionObserver` objects report in the same moment, and the browser does not promise an order | each one writes down only what it sees, one common function decides, a test forces the other order |
 
 ## Others
 
@@ -199,7 +200,7 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # size budget, then 106 tests in Chromium
+npm test                      # size budget, then 107 tests in Chromium
 node tests/firefox.mjs        # a short test in Firefox, needs geckodriver
 node tools/serve.mjs          # prints the address of the demo, a double click on index.html works too
 ```

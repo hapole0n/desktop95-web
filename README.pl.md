@@ -157,18 +157,18 @@ Mają 435 znaków: alfabet łaciński z literami polskimi, czeskimi, węgierskim
 | Plik | Po spakowaniu (gzip) | Bez pakowania |
 |---|---:|---:|
 | `desktop95.css` | 9,8 KB | 42,8 KB |
-| `desktop95.js` z komentarzami | 17,5 KB | 55,1 KB |
+| `desktop95.js` z komentarzami | 17,6 KB | 55,1 KB |
 | pikselowe litery, opcjonalnie | | 41,4 KB w 6 plikach |
 
 | Okna na stronie | Pulpit | Długa strona |
 |---|---:|---:|
-| 1 | 3,5 ms | |
-| 10 | 12,8 ms | 4,5 ms |
-| 50 | 66,1 ms | 11,7 ms |
+| 1 | 4,4 ms | |
+| 10 | 14,5 ms | 5,2 ms |
+| 50 | 72,4 ms | 12,7 ms |
 
-Czas od chwili, gdy HTML jest gotowy, do chwili, gdy działa każde okno, mediana z 21 wczytań, Chromium 161, dwa rdzenie procesora zajęte też inną pracą.
-Rozmiary, czasy, kontrast i długości tego wiersza są w [results.json](results.json), a `node tools/measure.mjs` mierzy je od nowa. CI kończy się błędem, gdy plik
-przekroczy swój limit.
+Czas od chwili, gdy HTML jest gotowy, do chwili, gdy działa każde okno, mediana z 21 wczytań, Chromium 161 na dwóch rdzeniach procesora w spokojnej chwili.
+Gdy te same rdzenie były zajęte innymi programami, trwało to mniej więcej dwa razy dłużej. Rozmiary, czasy, kontrast i długości tego wiersza są w
+[results.json](results.json), a `node tools/measure.mjs` mierzy je od nowa. CI kończy się błędem, gdy plik przekroczy swój limit.
 
 ## Co poszło nie tak i co zmieniłem
 
@@ -182,6 +182,7 @@ przekroczy swój limit.
 | długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
 | obrazy testowe w skali 2x nie miały więcej pikseli niż w skali 1x | dziewięć z jedenastu par było co do bajta tym samym plikiem: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
 | w trybie wysokiego kontrastu znikały pasek postępu i paski przewijania | system usuwa cienie i wzory, a te części nie miały nic innego. Żaden test ich nie sprawdzał | pasek postępu ma ramkę i kolory systemu, paski przewijania rysuje przeglądarka, test sprawdza jedno i drugie |
+| na końcu długiej strony niebieski bywał tytuł niewłaściwego okna | jeden test nie przeszedł w 17 z 60 uruchomień: dwa obiekty `IntersectionObserver` zgłaszają się w tej samej chwili, a przeglądarka nie gwarantuje kolejności | każdy zapisuje tylko to, co sam widzi, decyduje jedna wspólna funkcja, a test wymusza odwrotną kolejność |
 
 ## Inne zestawy
 
@@ -196,7 +197,7 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # limit rozmiaru, potem testy w Chromium (106)
+npm test                      # limit rozmiaru, potem testy w Chromium (107)
 node tests/firefox.mjs        # krótki test w Firefoksie, potrzebuje programu geckodriver
 node tools/serve.mjs          # wypisuje adres dema, podwójne kliknięcie index.html też działa
 ```

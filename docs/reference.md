@@ -64,7 +64,7 @@ place: `.d95-menubar` and `<div class="d95-toolbar" role="group" aria-label="...
 ```
 
 - `.d95-sheet` is a grid with two columns, one below 820 pixels. `--d95-columns: 3` changes it, `.d95-wide` takes the whole row.
-- The window that crosses a line in the upper third of the screen is the active one: blue title, pressed button, `aria-current="true"`.
+- The window that crosses a line in the upper third of the screen is the active one, at the very end of the page the last one: blue title, pressed button, `aria-current="true"`.
 - `<nav class="d95-side" aria-label="Shortcuts"><ul class="d95-icons">...</ul></nav>` stands at the left edge of screens from 1340 pixels on. Narrower screens do not show it, so its links have to be somewhere else too.
 - `data-buttons="minimize maximize"` is the usual pair, `data-buttons=""` leaves the title bar empty.
 - What is missing in the HTML is made by the script: the taskbar, its buttons, the start menu. Without the script only what you wrote is there, so write the taskbar yourself.

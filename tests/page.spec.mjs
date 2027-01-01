@@ -28,6 +28,19 @@ test("while the page scrolls, the window in the upper third is the active one", 
   }
 });
 
+test("at the end of the page the last window is the active one, in whatever order the browser reports", async ({ page }) => {
+  await page.addInitScript(() => { // two observers watch the page, here the one for the upper third always comes later than the one for the end
+    window.IntersectionObserver = class extends IntersectionObserver { constructor(f, o) { super((...a) => { if (o?.rootMargin) setTimeout(f, 50, ...a); else f(...a); }, o); } };
+  });
+  await long(page);
+  const now = page.locator(".d95-tasks [aria-current]");
+  await page.evaluate(() => scrollTo({ top: 99999, behavior: "instant" }));
+  await page.waitForTimeout(300);
+  await expect(now).toHaveText("last");
+  await page.evaluate(() => scrollBy({ top: -200, behavior: "instant" })); // the end is out of sight again
+  await expect(now).toHaveText("delta");
+});
+
 test("a click in the taskbar goes to the section, also to a short one at the end", async ({ page }) => {
   await long(page);
   await link(page, "last").click();

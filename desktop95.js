@@ -742,18 +742,17 @@ class Page {
     this.nav();
     root.append(this.voice);
     this.links = [...this.bar.querySelectorAll(".d95-tasks > a")];
-    // The active window is the one that crosses a line in the upper third of the screen.
-    const seen = new IntersectionObserver((all) => {
-      for (const e of all) this.near[e.isIntersecting ? "add" : "delete"](e.target);
-      if (this.held || this.near.has(this.active?.node)) return;
-      const v = scrollY < 4 ? this.wins[0] : this.wins.find((o) => this.near.has(o.node)); // at the top it is the first one, however short
-      if (v) this.activate(v);
-    }, { rootMargin: "-33% 0px -66% 0px" });
+    // The active window is the one that crosses a line in the upper third of the screen, at the top of the page the first one and at its very end the last one, however short they are.
+    let end = false;
+    const choose = () => {
+      const near = (v) => this.near.has(v?.node), v = end && scrollY > 0 ? this.wins.at(-1) : near(this.active) ? this.active : scrollY < 4 ? this.wins[0] : this.wins.find(near);
+      if (v && !this.held) this.activate(v);
+    };
+    const seen = new IntersectionObserver((all) => { for (const e of all) this.near[e.isIntersecting ? "add" : "delete"](e.target); choose(); }, { rootMargin: "-33% 0px -66% 0px" });
     for (const v of this.wins) seen.observe(v.node);
-    // At the very end of the page the last window is the active one, however short it is.
-    const end = make("div", { style: "height: 1px", "aria-hidden": "true" });
-    root.append(end);
-    new IntersectionObserver(([e]) => { if (e.isIntersecting && scrollY > 0 && !this.held) this.activate(this.wins.at(-1)); }).observe(end);
+    const last = make("div", { style: "height: 1px", "aria-hidden": "true" });
+    root.append(last);
+    new IntersectionObserver((all) => { end = all.at(-1).isIntersecting; choose(); }).observe(last); // which of the two reports first is not certain, so both ask the same question
     for (const t of ["pointerdown", "focusin"]) root.addEventListener(t, (e) => { const v = this.wins.find((o) => o.node.contains(e.target)); if (v && v !== this.active) this.activate(v); });
     root.addEventListener("click", (e) => {
       const a = e.target.closest("a[href^='#']"), id = a && decodeURIComponent(a.getAttribute("href").slice(1)), box = id && document.getElementById(id), v = this.holder(id);

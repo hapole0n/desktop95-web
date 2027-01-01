@@ -12,7 +12,7 @@
 [![Bez zależności](https://img.shields.io/badge/zale%C5%BCno%C5%9Bci-0-008080)](package.json)
 
 desktop95-web robi ze zwykłego HTML-a pulpit z 1995 roku: okna, które można przesuwać, pasek zadań, menu, pola, filmy i zdjęcia.
-Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają 10 KB i 17 KB. Nie potrzebuje frameworka ani kompilacji.
+Składa się z **jednego pliku CSS i jednego pliku JavaScript**, po spakowaniu mają 10 KB i 18 KB. Nie potrzebuje frameworka ani kompilacji.
 Film powyżej pokazuje stronę demonstracyjną z tego repozytorium, [index.html](index.html).
 
 ## Okno w minutę
@@ -103,7 +103,7 @@ potem `import { open, dialog } from "desktop95-web"` i `import "desktop95-web/de
 
 <picture>
   <source srcset="docs/assets/keyboard.avif" type="image/avif">
-  <img src="docs/assets/keyboard.webp" width="840" alt="Same klawisze, każdy widać w rogu: strzałki chodzą po skrótach, Enter otwiera okno, menu okna je przesuwa, strzałki chodzą po pasku menu, F6 zmienia okno">
+  <img src="docs/assets/keyboard.webp" width="840" alt="Same klawisze, naciśnięty widać na rysunku klawisza: strzałki chodzą po skrótach, Enter otwiera okno, menu okna je przesuwa, strzałki chodzą po pasku menu, F6 zmienia okno">
 </picture>
 
 | Gdzie | Klawisze |
@@ -140,11 +140,30 @@ obrazków. Tylko przycisk listy rozwijanej jest małym plikiem SVG w arkuszu sty
 
 Celowe różnice: litery mają 12 pikseli zamiast 11, długie teksty 15 albo 16, tytuły nie są jasnoszare, a do tego doszedł ciemny zestaw kolorów.
 
-**Pikselowe litery.** Przeglądarka wygładza litery i w CSS nie da się tego wyłączyć. Plik `desktop95-pixel.css` (opcjonalny, ładowany po `desktop95.css`) dodaje
-czcionki zbudowane z kwadratów, jeden kwadrat na jeden piksel. Na Linuksie wychodziły krzywe: „HTM L”, „everywindow”. FreeType widział czcionkę
-bez instrukcji i sam próbował ją wyostrzyć. Teraz czcionki mają program z 12 bajtów, który nic nie robi, i to wystarcza, żeby zostawił je w spokoju.
-Litery powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.py), są wśród nich wszystkie znaki Europy Środkowej i cyrylica.
+**Pikselowe litery.** Przeglądarka wygładza litery i w CSS nie da się tego wyłączyć. Plik `desktop95-pixel.css` (opcjonalny, ładowany po
+`desktop95.css`) dodaje czcionki zbudowane z kwadratów, jeden kwadrat na jeden piksel. Na początku odstępy były nierówne: „partswith”,
+„everywindow”. Były dwie przyczyny. FreeType, który rysuje litery do czcionki, stawia „w” i „j” o cały piksel za daleko w lewo. Poza tym Chromium na
+Linuksie zaokrągla szerokość każdej litery do całych pikseli CSS, co zawodzi przy powiększeniu 1,33: wiersz o długości 337 pikseli miał
+od 331 do 357. Teraz każda litera stoi na środku swojej szerokości, a `text-rendering: geometricPrecision` daje 337 we wszystkich pięciu
+zmierzonych połączeniach ekranu i powiększenia, w najgorszym przypadku 336,6. Czcionki powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.py), są w nich wszystkie
+litery Europy Środkowej i cyrylica.
 
+## Rozmiar i szybkość
+
+| Plik | Po spakowaniu (gzip) | Bez pakowania |
+|---|---:|---:|
+| `desktop95.css` | 9,7 KB | 42,6 KB |
+| `desktop95.js` z komentarzami | 17,5 KB | 55,0 KB |
+| pikselowe litery, opcjonalnie | | 41,4 KB w 6 plikach |
+
+| Okna na stronie | Pulpit | Długa strona |
+|---|---:|---:|
+| 1 | 9,8 ms | |
+| 10 | 24,7 ms | 12,7 ms |
+| 50 | 168,2 ms | 61 ms |
+
+Czas od chwili, gdy HTML jest gotowy, do chwili, gdy działa każde okno, mediana z 21 wczytań, Chromium 161, dwa rdzenie procesora zajęte też inną pracą.
+Wszystkie liczby są w [results.json](results.json), a `node tools/measure.mjs` mierzy je od nowa. CI kończy się błędem, gdy plik przekroczy swój limit.
 
 ## Co poszło nie tak i co zmieniłem
 
@@ -154,6 +173,8 @@ Litery powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.
 | menu Start leżało pod oknem | tylko na telefonie, gdzie okno zajmuje cały ekran | okna mają własny stos, test otwiera menu nad oknem na cały ekran |
 | drugie kliknięcie Start otwierało menu od nowa | fokus opuszcza menu, zanim przyjdzie kliknięcie, więc menu było już zamknięte | przycisk pamięta, czy menu było otwarte w chwili naciśnięcia |
 | każde pytanie przyciemniało pulpit wzorem z kropek | nie dało się czytać okien leżących pod spodem | nic się nie przyciemnia, tak jak w 1995 roku, a kliknięcie obok pytania sprawia, że mruga jego tytuł |
+| podmenu rozwijały się wewnątrz menu Start | testy pytały, czy je widać, a nie gdzie, wyszło to dopiero na filmie z tej strony | otwierają się obok menu, test mierzy ich położenie |
+| długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
 
 ## Inne zestawy
 
@@ -192,11 +213,12 @@ docs/reference.md      wszystkie klasy, atrybuty i zdarzenia
 - Pod myszą przyciski w pasku tytułu mają 16 x 14 pikseli, jak w 1995 roku. WCAG 2.2 chce 24. Na ekranie dotykowym same się powiększają, a `data-size="large"` powiększa je wszystkim.
 - W Firefoksie paski przewijania mają właściwe kolory, ale nie mają strzałek, bo ta przeglądarka zna dla nich tylko dwa kolory.
 
-Pomysły na później: wybór kilku pozycji na liście, zmiana rozmiaru przy lewej i górnej krawędzi, sortowanie tabeli, menu pod prawym przyciskiem.
+Pomysły na później: gładkie litery o wysokości 17 pikseli na jasnej stronie z tymi samymi oknami i przyciskami, wybór kilku pozycji na liście,
+zmiana rozmiaru przy lewej i górnej krawędzi, sortowanie tabeli, menu pod prawym przyciskiem.
 
 ## O repozytorium
 
-Część mojego portfolio, grudzień 2026. Moja [strona](https://hapole0n.github.io) jest takim samym pulpitem, a to repozytorium zawiera jej ogólną część, napisaną
+Część mojego portfolio, grudzień 2026 i styczeń 2027. Moja [strona](https://hapole0n.github.io) jest takim samym pulpitem, a to repozytorium zawiera jej ogólną część, napisaną
 od nowa i małą. Zobacz też [desktop95-films](https://github.com/hapole0n/desktop95-films): filmy z takim pulpitem do plików README.
 
 Kod i ikony: licencja MIT. Pikselowe litery: [SIL Open Font License](fonts/OFL.txt). Filmy w pełnej jakości są w

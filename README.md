@@ -12,7 +12,7 @@
 [![No dependencies](https://img.shields.io/badge/dependencies-0-008080)](package.json)
 
 desktop95-web turns plain HTML into a desktop from 1995: windows that move, a taskbar, menus, fields, films and photos.
-It is **one CSS file and one JavaScript file**, 10 KB and 17 KB packed, without a framework and without a build.
+It is **one CSS file and one JavaScript file**, 10 KB and 18 KB packed, without a framework and without a build.
 The film above is the demo page of this repository, [index.html](index.html).
 
 ## A window in one minute
@@ -104,7 +104,7 @@ then `import { open, dialog } from "desktop95-web"` and `import "desktop95-web/d
 
 <picture>
   <source srcset="docs/assets/keyboard.avif" type="image/avif">
-  <img src="docs/assets/keyboard.webp" width="840" alt="Only keys, each one is shown in the corner: arrows walk over the shortcuts, Enter opens a window, its menu moves it, arrows walk through the menu bar, F6 changes the window">
+  <img src="docs/assets/keyboard.webp" width="840" alt="Only keys, each one is shown on a cap: arrows walk over the shortcuts, Enter opens a window, its menu moves it, arrows walk through the menu bar, F6 changes the window">
 </picture>
 
 | Where | Keys |
@@ -142,11 +142,30 @@ list is a small SVG inside the style sheet.
 
 What differs from 1995 on purpose: letters of 12 pixels, not 11, long texts of 15 or 16, no light grey titles, and a dark scheme.
 
-**Pixel letters.** A browser smooths letters, and nothing in CSS switches this off. `desktop95-pixel.css` (optional, load it after `desktop95.css`) brings
-fonts whose letters are made of squares, one square for one pixel. On Linux they came out bent: "HTM L", "everywindow". FreeType saw a font without
-instructions and tried to make it sharper by itself. The fonts now carry a program of 12 bytes that does nothing, and
-that is enough to be left alone. [tools/make_fonts.py](tools/make_fonts.py) makes them from the Liberation fonts, with all letters of Central Europe and Cyrillic.
+**Pixel letters.** A browser smooths letters, and nothing in CSS switches this off. `desktop95-pixel.css` (optional, load it after
+`desktop95.css`) brings fonts whose letters are made of squares, one square for one pixel. At first the spaces were uneven: "partswith",
+"everywindow". There were two reasons. FreeType, which draws the letters for the font, puts "w" and "j" a whole pixel too far to the left. And Chromium
+on Linux rounds the width of every letter to whole CSS pixels, which goes wrong when a page is enlarged by 1.33: a line of 337 pixels
+became 331 to 357 long. Now every letter stands in the middle of its width, and `text-rendering: geometricPrecision` gives 337 in all
+five combinations of screen and zoom that were measured, 336.6 in the worst case. [tools/make_fonts.py](tools/make_fonts.py) makes the fonts from the Liberation fonts, with all
+letters of Central Europe and Cyrillic.
 
+## Size and speed
+
+| File | Packed (gzip) | As it is |
+|---|---:|---:|
+| `desktop95.css` | 9.7 KB | 42.6 KB |
+| `desktop95.js`, with its comments | 17.5 KB | 55.0 KB |
+| pixel letters, optional | | 41.4 KB in 6 files |
+
+| Windows on the page | Desktop | Long page |
+|---|---:|---:|
+| 1 | 9.8 ms | |
+| 10 | 24.7 ms | 12.7 ms |
+| 50 | 168.2 ms | 61 ms |
+
+From the moment the HTML is there until every window can be used, median of 21 loads, Chromium 161 on two processor cores that were shared with
+other work. All numbers are in [results.json](results.json), `node tools/measure.mjs` measures again. CI fails when a file grows over its budget.
 
 ## What went wrong and what I changed
 
@@ -156,6 +175,8 @@ that is enough to be left alone. [tools/make_fonts.py](tools/make_fonts.py) make
 | the start menu lay behind the window | only on a phone, where a window fills the screen | the windows have their own stack, a test opens the menu over a full window |
 | a second click on Start opened the menu again | the focus leaves the menu before the click arrives, so the menu was already closed | the button remembers whether the menu was open when the pointer went down |
 | every question dimmed the desktop with a pattern of dots | the text of the windows behind it could not be read | nothing is dimmed, as in 1995, a click beside the question makes its title blink |
+| submenus unfolded inside the start menu | the tests asked whether they can be seen, not where, it showed only in the film of this page | they open beside the menu, a test measures the place |
+| the long page moved a little when the script arrived | the test of the layout shift measured 0.0016: buttons under the film, start button, clock | the style sheet keeps their places free, the test allows less than 0.001 |
 
 ## Others
 
@@ -194,11 +215,12 @@ docs/reference.md      every class, attribute and event
 - With a mouse the buttons in the title bar are 16 x 14 pixels, as in 1995. WCAG 2.2 asks for 24. For fingers they are larger by themselves, `data-size="large"` makes them larger for everybody.
 - In Firefox scroll bars have the right colours but not the arrows, it knows only two colours for them.
 
-Ideas for later: several choices in a list, resizing at the left and upper edge, a table that sorts, context menus.
+Ideas for later: smooth letters of 17 pixels on a light page with the same windows and buttons, several choices in a list, resizing at the left
+and upper edge, a table that sorts, context menus.
 
 ## About
 
-Part of my portfolio, December 2026. My [website](https://hapole0n.github.io) is a desktop of the same kind, this repository is its general part, written
+Part of my portfolio, December 2026 and January 2027. My [website](https://hapole0n.github.io) is a desktop of the same kind, this repository is its general part, written
 new and small. See also [desktop95-films](https://github.com/hapole0n/desktop95-films): films of such a desktop for README files.
 
 Code and icons: MIT licence. Pixel letters: [SIL Open Font License](fonts/OFL.txt). Films in full quality are in the

@@ -193,6 +193,7 @@ async function open(browser, base, file, [width, height], more = {}) {
   await page.clock.install({ time: new Date("1995-08-14T12:33:20") });
   await page.goto(base + file);
   await page.waitForSelector("[data-ready]");
+  await page.clock.pauseAt(new Date("1995-08-14T12:33:40")); // from now on time passes only in steps
   await page.evaluate(async () => { document.documentElement.dataset.scheme = "classic"; await document.fonts.ready; await Promise.all([...document.images].filter((i) => i.loading !== "lazy").map((i) => i.decode().catch(() => {}))); });
   return { context, page };
 }

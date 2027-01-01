@@ -37,6 +37,7 @@ A desktop can also be a part of a page: `<div class="d95-desktop" style="height:
 |---|---|
 | `data-x`, `data-y`, `data-w`, `data-h` | place and size in pixels of the desktop. Without them windows form a cascade and take the size of their content, up to 460 pixels wide |
 | `data-closed`, `data-minimized`, `data-maximized` | the state at the beginning. An address that ends with `#id` opens the window anyway |
+| `data-dim` on a `<dialog class="d95-window">` | the desktop behind it is dimmed with a pattern of dots |
 | `data-fixed` | the size cannot be changed |
 | `data-flush` | the content touches the frame: a page, a picture, a film |
 
@@ -67,7 +68,7 @@ place: `.d95-menubar` and `<div class="d95-toolbar" role="group" aria-label="...
 - `<nav class="d95-side" aria-label="Shortcuts"><ul class="d95-icons">...</ul></nav>` stands at the left edge of screens from 1340 pixels on. Narrower screens do not show it, so its links have to be somewhere else too.
 - `data-buttons="minimize maximize"` is the usual pair, `data-buttons=""` leaves the title bar empty.
 - What is missing in the HTML is made by the script: the taskbar, its buttons, the start menu. Without the script only what you wrote is there, so write the taskbar yourself.
-- Write `<div class="d95-body">` yourself. Then nothing changes its place when the script arrives, the test measures a layout shift of 0. Give `width` and `height` to pictures and films for the same reason.
+- Write `<div class="d95-body">` yourself. Then nothing changes its place when the script arrives, the test allows a layout shift of less than 0.001. Give `width` and `height` to pictures and films for the same reason.
 - `.d95-read` is for texts: 16 pixels, lines of at most 68 letters.
 
 ## Taskbar and start menu

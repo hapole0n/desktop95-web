@@ -1,9 +1,9 @@
 {
  "size": {
-  "css_gzip": 9925,
-  "js_gzip": 17827,
-  "css": 43498,
-  "js": 55963,
+  "css_gzip": 9936,
+  "js_gzip": 17930,
+  "css": 43580,
+  "js": 56329,
   "letters": {
    "files": 6,
    "bytes": 42388
@@ -519,29 +519,29 @@
    {
     "mode": "desktop",
     "windows": 1,
-    "ms": 0
+    "ms": 9.8
    },
    {
     "mode": "desktop",
     "windows": 10,
-    "ms": 0
+    "ms": 24.7
    },
    {
     "mode": "desktop",
     "windows": 50,
-    "ms": 0
+    "ms": 168.2
    },
    {
     "mode": "page",
     "windows": 10,
-    "ms": 0
+    "ms": 12.7
    },
    {
     "mode": "page",
     "windows": 50,
-    "ms": 0
+    "ms": 61
    }
   ],
-  "open_a_window_ms": 3.2
+  "open_a_window_ms": 32.4
  }
 }

@@ -106,6 +106,7 @@ class Menu {
 
   open(item, first) {
     const li = item.parentElement, sub = subOf(item), beside = this.level(item) === "menu";
+    clearTimeout(this.wait);
     this.closeIn(li.parentElement);
     li.classList.remove("to-left", "to-top");
     li.classList.add("is-open");
@@ -123,16 +124,20 @@ class Menu {
 
   /** back: the focus returns to where it was before the menu. */
   shut(back = true) {
+    clearTimeout(this.wait);
     this.closeIn(this.ul);
     if (this.hide) this.hide(back); else if (back) { if (this.before?.isConnected) this.before.focus({ preventScroll: true }); else document.activeElement?.blur(); }
   }
 
   level(item) { return item.closest("ul").getAttribute("role"); }
 
+  /** The line under the mouse is chosen at once, its submenu opens a moment later: a way across other lines does not close it. */
   hover(item) {
-    if (!item || item === document.activeElement || (this.level(item) === "menubar" && !this.ul.querySelector(".is-open"))) return;
+    const flat = item && this.level(item) === "menubar";
+    if (!item || (flat && !this.ul.querySelector(".is-open")) || item.parentElement.classList.contains("is-open")) return;
     item.focus({ preventScroll: true });
-    if (subOf(item)) this.open(item); else this.closeIn(item.closest("ul"));
+    clearTimeout(this.wait);
+    this.wait = setTimeout(() => { if (subOf(item)) this.open(item); else this.closeIn(item.closest("ul")); }, flat ? 0 : 300);
   }
 
   click(e) {
@@ -606,6 +611,7 @@ class Desk {
     if (v.kept) { v.place(); return; } // where the visitor left it
     const n = this.wins.filter((o) => o.placed).length - 1, { offsetWidth: W, offsetHeight: H } = this.area, { x, y, w } = v.box, step = (n % 7) * 22;
     if (w === undefined && v.node.offsetWidth > W - 8) v.box.w = W - 8;
+    v.place(); // first its size, then its place
     v.place({ x: within(x ?? (this.icons ? 92 : 12) + step, 0, W - v.node.offsetWidth), y: within(y ?? 12 + step, 0, H - v.node.offsetHeight) });
   }
 

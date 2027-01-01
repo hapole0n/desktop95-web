@@ -98,6 +98,13 @@ test("start menu: opens, walks, closes and gives the focus back", async ({ page 
   await expect(page.getByRole("region", { name: "w" })).toBeFocused();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await go.click();
+  const more = page.getByRole("menuitem", { name: "More" }), item = page.getByRole("menuitem", { name: "Window" });
+  await more.hover();
+  await expect(item).toHaveCount(0); // not at once
+  await expect(item).toBeVisible();
+  const [a, b] = [await more.boundingBox(), await item.boundingBox()];
+  expect(b.x).toBeGreaterThan(a.x + a.width - 8); // beside the menu, on the same height
+  expect(Math.abs(b.y - a.y)).toBeLessThan(8);
   await go.click();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.locator(".d95-clock")).toHaveText(/^\d\d:\d\d$/);

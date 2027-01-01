@@ -12,7 +12,7 @@ const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)], ro
 
 /** A page with n windows. The clock runs from the moment the HTML is there until every window is ready and laid out. */
 const PAGE = (mode, n) => `<!doctype html><html lang="en" class="d95"><title>t</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/desktop95.css">
-  <script>addEventListener("DOMContentLoaded", () => { window.t0 = performance.now(); }); document.addEventListener("d95:ready", () => { document.body.offsetHeight; window.t1 = performance.now(); });</script>
+  <script>document.addEventListener("DOMContentLoaded", () => { window.t0 = performance.now(); }); document.addEventListener("d95:ready", () => { document.body.offsetHeight; window.t1 = performance.now(); });</script>
   <script defer src="/desktop95.js"></script><body class="${mode}">
   ${Array.from({ length: n }, (_, i) => `<section class="d95-window" id="w${i}"><h2>window ${i}</h2><p>Some text and a <a href="#w0">link</a>.</p><button>OK</button></section>`).join("")}`;
 

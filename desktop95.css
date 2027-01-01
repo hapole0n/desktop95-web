@@ -225,7 +225,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 .d95-area > .d95-window { position: absolute; width: max-content; max-width: min(460px, 100%); max-height: 100%; margin: 0; }
 .d95-area > .d95-window:not(.is-active) > .d95-title, .d95-page[data-ready] .d95-window:not(.is-active, dialog) > .d95-title, .d95 dialog.is-idle > .d95-title { background: var(--d95-idle); color: var(--d95-idle-ink); }
 .d95-area > .d95-window.is-max { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
-.d95-area.is-covered > :not(.is-active, dialog) { visibility: hidden; } /* what lies behind a full window cannot be reached with Tab either */
+.d95-area.is-covered > :not(.is-active, dialog, .d95-say) { visibility: hidden; } /* what lies behind a full window cannot be reached with Tab either */
 .d95 .d95-window.is-moving, .d95-outline { outline: 1px dotted var(--d95-desk-ink); outline-offset: 1px; }
 .d95-desktop:not(.is-phone) .d95-title { touch-action: none; }
 .d95-outline { position: absolute; z-index: 99970; box-shadow: inset 0 0 0 3px rgb(128 128 128 / .7); pointer-events: none; }
@@ -283,7 +283,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-width: 0; min-height: var(--d95-row); padding: 1px 6px 2px;
   background: none; box-shadow: none; color: var(--d95-ink); font: 12px/15px var(--d95-font); text-decoration: none; white-space: nowrap; cursor: default; position: relative;
 }
-.d95 :is(.d95-menu, .d95-menubar ul) { position: absolute; z-index: 99980; min-width: 120px; padding: 3px; background: var(--d95-face); color: var(--d95-ink); box-shadow: var(--d95-frame); }
+.d95 :is(.d95-menu, .d95-menu ul, .d95-menubar ul) { position: absolute; z-index: 99980; min-width: 120px; padding: 3px; background: var(--d95-face); color: var(--d95-ink); box-shadow: var(--d95-frame); }
 .d95 .d95-menubar ul { left: 0; top: 100%; }
 .d95 :is(.d95-menu, .d95-menubar ul) :is(button, a) { padding: 1px 22px 2px; }
 .d95 :is(.d95-menu ul, .d95-menubar ul ul) { left: calc(100% - 4px); top: -3px; }
@@ -417,6 +417,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 
 /* ---------- 14. Fingers and phones ---------- */
 .d95[data-size="large"], .is-phone { --d95-bar: 26px; --d95-cap: 22px; --d95-row: 26px; --d95-task: 30px; }
+.d95[data-size="large"] .d95-tray a { padding: 6px 5px; }
 @media (max-width: 640px), (pointer: coarse) {
   .d95 { --d95-bar: 26px; --d95-cap: 22px; --d95-row: 26px; --d95-task: 30px; }
   .d95 .d95-body :where(button, a.d95-button, select, input:not([type="checkbox"], [type="radio"], [type="range"])), .d95 .d95-play :where(button) { min-height: 28px; }

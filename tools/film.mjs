@@ -242,7 +242,8 @@ async function stills() {
     { // two phones
       const { page, context } = await open(browser, server.url, "examples/page.html", [390, 700], { isMobile: true, hasTouch: true });
       await page.screenshot({ path: tmp }); save("phone-page", "-q", "88");
-      await page.getByRole("button", { name: "Start" }).tap(); await page.screenshot({ path: tmp }); save("phone-start", "-q", "88");
+      await page.getByRole("button", { name: "Start" }).tap(); await page.waitForTimeout(2000); // the scroll bar of a phone fades away
+      await page.screenshot({ path: tmp }); save("phone-start", "-q", "88");
       await context.close();
       const demo = (await open(browser, server.url, "index.html", [390, 700], { isMobile: true, hasTouch: true })).page;
       await demo.evaluate(() => { Desktop95.open("controls"); }); await demo.screenshot({ path: tmp }); save("phone-controls", "-lossless", "-z", "9");

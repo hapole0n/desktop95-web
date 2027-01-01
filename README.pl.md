@@ -189,7 +189,7 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # limit rozmiaru, potem 102 testów w Chromium
+npm test                      # limit rozmiaru, potem testy w Chromium (102)
 node tests/firefox.mjs        # krótki test w Firefoksie, potrzebuje programu geckodriver
 node tools/serve.mjs          # wypisuje adres dema, podwójne kliknięcie index.html też działa
 ```
@@ -219,7 +219,7 @@ zmiana rozmiaru przy lewej i górnej krawędzi, sortowanie tabeli, menu pod praw
 ## O repozytorium
 
 Część mojego portfolio, grudzień 2026 i styczeń 2027. Moja [strona](https://hapole0n.github.io) jest takim samym pulpitem, a to repozytorium zawiera jej ogólną część, napisaną
-od nowa i małą. Zobacz też [desktop95-films](https://github.com/hapole0n/desktop95-films): filmy z takim pulpitem do plików README.
+od nowa i odchudzoną. Zobacz też [desktop95-films](https://github.com/hapole0n/desktop95-films): filmy z takim pulpitem do plików README.
 
 Kod i ikony: licencja MIT. Pikselowe litery: [SIL Open Font License](fonts/OFL.txt). Filmy w pełnej jakości są w
 [wydaniu](https://github.com/hapole0n/desktop95-web/releases/latest). Kontakt: mail@kropyva.com

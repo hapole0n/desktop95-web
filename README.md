@@ -220,8 +220,8 @@ and upper edge, a table that sorts, context menus.
 
 ## About
 
-Part of my portfolio, December 2026 and January 2027. My [website](https://hapole0n.github.io) is a desktop of the same kind, this repository is its general part, written
-new and small. See also [desktop95-films](https://github.com/hapole0n/desktop95-films): films of such a desktop for README files.
+Part of my portfolio, December 2026 and January 2027. My [website](https://hapole0n.github.io) is a desktop of the same kind, this repository is its general part, rewritten
+and kept small. See also [desktop95-films](https://github.com/hapole0n/desktop95-films): films of such a desktop for README files.
 
 Code and icons: MIT licence. Pixel letters: [SIL Open Font License](fonts/OFL.txt). Films in full quality are in the
 [release](https://github.com/hapole0n/desktop95-web/releases/latest). Contact: mail@kropyva.com

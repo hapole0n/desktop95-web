@@ -181,7 +181,7 @@ przekroczy swój limit.
 | podmenu rozwijały się wewnątrz menu Start | testy pytały, czy je widać, a nie gdzie, wyszło to dopiero na filmie z tej strony | otwierają się obok menu, test mierzy ich położenie |
 | długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
 | obrazy testowe w skali 2x nie miały więcej pikseli niż w skali 1x | dziewięć z jedenastu par było co do bajta tym samym plikiem: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
-| w trybie wysokiego kontrastu znikały pasek postępu i paski przewijania | system usuwa cienie i wzory, a te części nie miały nic innego. Żaden test o nie nie pytał | pasek postępu ma ramkę i kolory systemu, paski przewijania rysuje przeglądarka, test sprawdza jedno i drugie |
+| w trybie wysokiego kontrastu znikały pasek postępu i paski przewijania | system usuwa cienie i wzory, a te części nie miały nic innego. Żaden test ich nie sprawdzał | pasek postępu ma ramkę i kolory systemu, paski przewijania rysuje przeglądarka, test sprawdza jedno i drugie |
 
 ## Inne zestawy
 

@@ -184,7 +184,7 @@ again. CI fails when a file grows over its budget.
 | submenus unfolded inside the start menu | the tests asked whether they can be seen, not where, it showed only in the film of this page | they open beside the menu, a test measures the place |
 | the long page moved a little when the script arrived | the test of the layout shift measured 0.0016: buttons under the film, start button, clock | the style sheet keeps their places free, the test allows less than 0.001 |
 | the test pictures at 2x had no more pixels than those at 1x | nine of eleven pairs were the same file to the byte: Playwright saves one pixel for a CSS pixel unless it is told otherwise | the pictures keep the real pixels of the screen, 2x for the desktop, 3x for the phone |
-| in high contrast the progress bar and the scroll bars were gone | the system takes shadows and patterns away, and these parts had nothing else. No test had asked for them | the progress bar has a frame and the colours of the system, the scroll bars are those of the browser, a test checks both |
+| in high contrast the progress bar and the scroll bars were gone | the system takes shadows and patterns away, and these parts had nothing else. No test had looked at them | the progress bar has a frame and the colours of the system, the scroll bars are those of the browser, a test checks both |
 
 ## Others
 

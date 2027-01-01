@@ -13,6 +13,6 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   snapshotPathTemplate: "tests/golden/{arg}{ext}",
-  expect: { timeout: 4_000, toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.15, scale: "device", animations: "disabled", caret: "hide" } },
+  expect: { timeout: 4_000, toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.1, scale: "device", animations: "disabled", caret: "hide" } },
   use: { viewport: { width: 1280, height: 720 }, locale: "en-US", timezoneId: "Europe/Warsaw", launchOptions: { executablePath: process.env.CHROME || undefined, ignoreDefaultArgs: ["--hide-scrollbars"] } },
 });

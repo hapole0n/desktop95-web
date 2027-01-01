@@ -135,6 +135,15 @@ test.describe("with the keyboard", () => {
     await expect(page.locator(".d95-switch")).toHaveCount(0); // after a moment
   });
 
+  test("F6 goes forward, Shift+F6 goes back", async ({ page }) => {
+    await show(page, TWO.replace(" data-closed", ""));
+    await win(page, "one").focus();
+    for (const [key, name] of [["F6", "two"], ["F6", "three"], ["F6", "one"], ["Shift+F6", "three"]]) {
+      await page.keyboard.press(key);
+      await expect(win(page, name)).toBeFocused();
+    }
+  });
+
   test("the focus on something in a window brings the window to the front", async ({ page }) => {
     await show(page, TWO);
     await page.locator("#in-one").focus();

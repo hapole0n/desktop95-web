@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Size and contrast
+        run: |
+          node tools/size.mjs --check
+          node tools/contrast.mjs
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright test
+      - name: A short test in Firefox, when the runner has it
+        run: |
+          if command -v firefox && [ -x "$GECKOWEBDRIVER/geckodriver" ]; then
+            GECKODRIVER="$GECKOWEBDRIVER/geckodriver" node tests/firefox.mjs
+          else
+            echo "::notice::no Firefox on this runner, the test was skipped"
+          fi
+      - name: Pictures of what differs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/

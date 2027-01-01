@@ -1,0 +1,18 @@
+/* desktop95-web 0.1.0: pixel letters, to be loaded after desktop95.css. Optional, without this file the letters are smooth.
+   The fonts are under the SIL Open Font License, see fonts/OFL.txt. A browser loads only those that the page uses, 7 KB each.
+   They are sharp in one size: 12px, 15px for long texts and 22px for the large heading. */
+@font-face { font-family: "Okna Sans"; font-weight: 400; font-display: swap; src: url("fonts/OknaSans-Regular12.woff2") format("woff2"); }
+@font-face { font-family: "Okna Sans"; font-weight: 700; font-display: swap; src: url("fonts/OknaSans-Bold12.woff2") format("woff2"); }
+@font-face { font-family: "Okna Mono"; font-weight: 400; font-display: swap; src: url("fonts/OknaMono-Regular12.woff2") format("woff2"); }
+@font-face { font-family: "Okna Read"; font-weight: 400; font-display: swap; src: url("fonts/OknaRead-Regular15.woff2") format("woff2"); }
+@font-face { font-family: "Okna Read"; font-weight: 700; font-display: swap; src: url("fonts/OknaRead-Bold15.woff2") format("woff2"); }
+@font-face { font-family: "Okna Head"; font-weight: 700; font-display: swap; src: url("fonts/OknaHead-Bold22.woff2") format("woff2"); }
+.d95 {
+  --d95-font: "Okna Sans", "Liberation Sans", Arial, Helvetica, sans-serif;
+  --d95-mono: "Okna Mono", "Liberation Mono", "Courier New", monospace;
+  --d95-head: "Okna Head", "Liberation Sans", Arial, Helvetica, sans-serif;
+  --d95-read: 15px/22px "Okna Read", "Liberation Sans", Arial, Helvetica, sans-serif;
+  --d95-sub: 700 15px/22px "Okna Read", "Liberation Sans", Arial, Helvetica, sans-serif;
+  font-synthesis: none; -webkit-font-smoothing: none; text-rendering: geometricPrecision; /* the last one: letters are not moved to whole CSS pixels */
+}
+@media (max-width: 640px) and (not (resolution: 1dppx)) { .d95 { --d95-read: 12px/18px var(--d95-font); --d95-sub: 700 12px/18px var(--d95-font); } }

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" class="d95">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Contrast, keyboard, screen reader</title>
+  <meta name="description" content="What desktop95-web does for people who use the keyboard, a screen reader, a phone or their own colours, and what was not tested.">
+  <link rel="icon" href="../icons/info.png">
+  <link rel="stylesheet" href="../desktop95.css">
+  <link rel="stylesheet" href="../desktop95-pixel.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="accessibility.js"></script>
+  <script defer src="../desktop95.js"></script>
+</head>
+<body class="d95-page">
+<a class="d95-skip" href="#main">Skip to the text</a>
+<main class="d95-sheet" id="main">
+
+  <section class="d95-window d95-wide" id="what">
+    <h2><img src="../icons/info-16.png" alt="">What it is about</h2>
+    <div class="d95-body d95-read">
+      <h1>The look of 1995, the rules of today</h1>
+      <p>The grey desktop has good contrast by itself, with one exception: the title of an inactive window was light grey on grey, 2.2 to 1. Here it is white on a darker grey. Everything else is about keys and names, and that is work for the script.</p>
+      <p><a class="d95-button" href="../index.html">Back to the demo</a></p>
+    </div>
+  </section>
+
+  <section class="d95-window d95-wide" id="contrast">
+    <h2><img src="../icons/sun-16.png" alt="">Contrast</h2>
+    <div class="d95-body d95-read">
+      <p>Computed now, in your browser, from the colours of the style sheet. The rules (WCAG 2, level AA) ask for 4.5 for text and 3 for edges.</p>
+      <div class="demo-wide" tabindex="0" role="group" aria-label="Table of the contrast"><table class="d95-table" id="table"></table></div>
+      <p id="lowest"></p>
+    </div>
+  </section>
+
+  <section class="d95-window" id="keyboard">
+    <h2><img src="../icons/joystick-16.png" alt="">Keyboard</h2>
+    <div class="d95-body d95-read">
+      <ul>
+        <li>Everything that works with the mouse works with keys, also moving and resizing a window: the picture in its title bar opens a menu with Move and Size. The one exception: a dialog moves only with the pointer.</li>
+        <li>For people who point but cannot drag: after Move or Size the window follows the pointer without a button held down, a click ends it.</li>
+        <li>On a desktop <kbd>F6</kbd> goes to the next window, <kbd>Shift</kbd> <kbd>F6</kbd> to the one before. On a long page like this one the key stays with the browser, which uses it to reach its address bar.</li>
+        <li>When a window closes, the focus returns to the shortcut that opened it.</li>
+        <li>What lies behind a full window cannot be reached with <kbd>Tab</kbd>.</li>
+        <li>The focus is always visible: a dotted line, on buttons also a black frame.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="d95-window" id="reader">
+    <h2><img src="../icons/user-16.png" alt="">Screen reader</h2>
+    <div class="d95-body d95-read">
+      <ul>
+        <li>A window is a region with the name in its title bar, so it is in the list of landmarks. It is not a dialog: a dialog would take the reading keys away.</li>
+        <li>Buttons say what they belong to: "Close readme.txt".</li>
+        <li>Menus, tabs and lists have the roles and keys of the ARIA patterns.</li>
+        <li>Closing and minimizing is announced, once and politely.</li>
+        <li>Icons are silent, the name stands beside them.</li>
+        <li>The names are in the language of the page, English and Polish are inside.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="d95-window" id="wishes">
+    <h2><img src="../icons/moon-16.png" alt="">Wishes of the system</h2>
+    <div class="d95-body d95-read">
+      <ul>
+        <li>Less motion: no flying title bars, no smooth scrolling, films do not start by themselves.</li>
+        <li>Dark mode: the night scheme, unless the page chooses one.</li>
+        <li>High contrast: edges become lines, chosen lines, check marks and the progress bar take the colours of the system, the scroll bars are those of the browser.</li>
+        <li>A phone: larger pixels, larger targets, one window at a time.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="d95-window" id="limits">
+    <h2><img src="../icons/warning-16.png" alt="">Not tested</h2>
+    <div class="d95-body d95-read">
+      <p>The tests read the accessibility tree of Chromium and run the axe rules. That is what a screen reader gets, and it is not the same as a person who uses one. Nobody has listened to this page with NVDA, JAWS or VoiceOver yet.</p>
+      <p>The letters are small, 12 pixels, as they were. The zoom of the browser enlarges everything, and <code>--d95-zoom</code> does the same for the whole desktop.</p>
+    </div>
+  </section>
+
+</main>
+<nav class="d95-taskbar">
+  <div class="d95-tray"><span class="d95-clock"></span></div>
+</nav>
+</body>
+</html>

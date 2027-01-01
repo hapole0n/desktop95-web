@@ -1,0 +1,28 @@
+{
+  "name": "desktop95-web",
+  "version": "0.1.0",
+  "description": "A desktop from 1995 for the browser: one CSS file, one JavaScript file, no framework, no build.",
+  "license": "MIT AND OFL-1.1",
+  "author": "Oleh Kropyva <github@kropyva.com>",
+  "repository": "github:hapole0n/desktop95-web",
+  "type": "module",
+  "main": "./desktop95.mjs",
+  "exports": {
+    ".": "./desktop95.mjs",
+    "./desktop95.js": "./desktop95.js",
+    "./desktop95.css": "./desktop95.css",
+    "./desktop95-pixel.css": "./desktop95-pixel.css",
+    "./icons/*": "./icons/*"
+  },
+  "files": ["desktop95.*", "desktop95-pixel.css", "icons", "fonts"],
+  "sideEffects": true,
+  "scripts": {
+    "test": "node tools/size.mjs --check && playwright test",
+    "size": "node tools/size.mjs",
+    "contrast": "node tools/contrast.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}

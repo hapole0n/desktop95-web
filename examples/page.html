@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" class="d95">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, viewport-fit=cover">
+  <title>Chrome balls, a page made of windows</title>
+  <meta name="description" content="How six balls over a chessboard are computed: the film, the photos and the 90 lines behind them.">
+  <link rel="alternate" hreflang="pl" href="page.pl.html">
+  <link rel="icon" href="../icons/photos.png">
+  <link rel="stylesheet" href="../desktop95.css">
+  <link rel="stylesheet" href="../desktop95-pixel.css">
+  <script defer src="../desktop95.js"></script>
+  <style> /* the only CSS that belongs to this page */
+    .page-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: center; }
+  </style>
+</head>
+<body class="d95-page">
+<a class="d95-skip" href="#main">Skip to the text</a>
+
+<main class="d95-sheet" id="main">
+
+  <section class="d95-window d95-wide" id="top">
+    <h2><img src="../icons/photos-16.png" alt="">Chrome balls</h2>
+    <div class="d95-body d95-read page-hero">
+      <div>
+        <h1>Six balls, one chessboard, eight seconds</h1>
+        <p>Every picture on this page is computed: no camera, no library, 90 lines of plain JavaScript.</p>
+        <p>The page is an example for <a href="../index.html">desktop95-web</a>. Every section is a window: it rolls up, it fills the screen, and the taskbar below is the menu.</p>
+      </div>
+      <span class="d95-picture"><img src="../demo/media/evening.webp" width="1280" height="960" alt="Six coloured balls on a red and white chessboard in the evening light, the one in the middle is a mirror"></span>
+    </div>
+  </section>
+
+  <section class="d95-window" id="film">
+    <h2><img src="../icons/player-16.png" alt="">Film</h2>
+    <div class="d95-body">
+      <figure class="d95-player">
+        <video src="../demo/media/spheres.mp4" poster="../demo/media/spheres.webp" width="960" height="540"
+          controls playsinline muted loop preload="none" data-silent data-autoplay aria-label="The camera flies once around the balls"></video>
+        <figcaption>One round of the camera, 192 frames. It plays only while you see it, and does not start by itself when your system asks for less motion.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="d95-window" id="how">
+    <h2><img src="../icons/lamp-16.png" alt="">How a ray travels</h2>
+    <div class="d95-body d95-read">
+      <p>For every pixel a ray starts in the camera and goes through that pixel into the picture. A quadratic equation says whether it meets a ball, and how far away. The shortest distance wins.</p>
+      <p>On a ball the ray is mirrored and starts again, up to three times. That is why you see the chessboard in the balls, and in it the other balls. When a ray meets nothing, it takes the colour of the sky.</p>
+      <p>From every point that a ray meets, one more goes to the sun. If a ball is in its way, the point lies in a shadow.</p>
+    </div>
+  </section>
+
+  <section class="d95-window d95-wide" id="photos">
+    <h2><img src="../icons/photos-16.png" alt="">Photos</h2>
+    <div class="d95-body d95-read">
+      <p>The same balls at noon, in the evening, at night and on a teal floor. A click opens the large picture.</p>
+      <ul class="d95-photos" data-label="Chrome balls">
+        <li><a href="../demo/media/noon.webp"><img src="../demo/media/noon-small.webp" width="400" height="300" loading="lazy" alt="At noon"></a></li>
+        <li><a href="../demo/media/evening.webp"><img src="../demo/media/evening-small.webp" width="400" height="300" loading="lazy" alt="In the evening"></a></li>
+        <li><a href="../demo/media/night.webp"><img src="../demo/media/night-small.webp" width="400" height="300" loading="lazy" alt="At night"></a></li>
+        <li><a href="../demo/media/teal.webp"><img src="../demo/media/teal-small.webp" width="400" height="300" loading="lazy" alt="On a teal floor"></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="d95-window" id="code">
+    <h2><img src="../icons/term-16.png" alt="">The equation</h2>
+    <div class="d95-body d95-read">
+      <p>The core of it, shortened a little. A frame begins with half a million rays, and for every one of them the program computes this:</p>
+      <pre class="d95-screen" tabindex="0" role="group" aria-label="The equation">function nearest(o, d) {
+  let far = Infinity;
+  for (const b of BALLS) {
+    const x = o[0] - b.x, y = o[1] - b.y, z = o[2] - b.z;
+    const p = x * d[0] + y * d[1] + z * d[2];
+    const h = p * p - (x * x + y * y + z * z - b.r * b.r);
+    if (h &lt;= 0) continue; // the ray passes by
+    const t = -p - Math.sqrt(h);
+    if (t &gt; 0.001 &amp;&amp; t &lt; far) far = t;
+  }
+  return far;
+}</pre>
+    </div>
+  </section>
+
+  <section class="d95-window" id="numbers">
+    <h2><img src="../icons/chart-16.png" alt="">Numbers</h2>
+    <div class="d95-body d95-read">
+      <table class="d95-table">
+        <thead><tr><th>What</th><th>How much</th></tr></thead>
+        <tbody>
+          <tr><td>Picture</td><td>960 x 540 pixels</td></tr>
+          <tr><td>Rays from the camera</td><td>one for every pixel, nine where there is an edge</td></tr>
+          <tr><td>Mirrored again</td><td>up to 3 times</td></tr>
+          <tr><td>Film</td><td>192 frames, 24 every second</td></tr>
+          <tr><td>Balls</td><td>6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="d95-window" id="files">
+    <h2><img src="../icons/folder-16.png" alt="">Files</h2>
+    <div class="d95-body d95-read">
+      <p>Everything is in the repository:</p>
+      <div class="d95-paper">
+        <ul class="d95-tree">
+          <li><details open><summary>tools</summary><ul><li>make_media.mjs</li></ul></details></li>
+          <li><details open><summary>demo</summary><ul><li>balls.mjs</li><li><details><summary>media</summary><ul><li>spheres.mp4</li><li>evening.webp</li></ul></details></li></ul></details></li>
+          <li><details open><summary>examples</summary><ul><li>page.html</li><li>page.pl.html</li></ul></details></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="d95-window" id="end">
+    <h2><img src="../icons/window-16.png" alt="">That is all</h2>
+    <div class="d95-body d95-read">
+      <p>Take the page, put your own sections in and keep the rest.</p>
+      <p class="d95-row"><a class="d95-button" href="../index.html">All parts with their code</a> <a class="d95-button" href="../hello.html">The first window in 19 lines</a></p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="d95-side" aria-label="Shortcuts">
+  <ul class="d95-icons">
+    <li><a href="../index.html"><img src="../icons/window.png" alt="">All parts</a></li>
+    <li><a href="../hello.html"><img src="../icons/notepad.png" alt="">First window</a></li>
+    <li><a href="../demo/accessibility.html"><img src="../icons/sun.png" alt="">Contrast</a></li>
+  </ul>
+</nav>
+
+<nav class="d95-taskbar" aria-label="Sections">
+  <div class="d95-tasks">
+    <a href="#top"><img src="../icons/photos-16.png" alt=""><span>Chrome balls</span></a>
+    <a href="#film"><img src="../icons/player-16.png" alt=""><span>Film</span></a>
+    <a href="#how"><img src="../icons/lamp-16.png" alt=""><span>How a ray travels</span></a>
+    <a href="#photos"><img src="../icons/photos-16.png" alt=""><span>Photos</span></a>
+    <a href="#code"><img src="../icons/term-16.png" alt=""><span>The equation</span></a>
+    <a href="#numbers"><img src="../icons/chart-16.png" alt=""><span>Numbers</span></a>
+    <a href="#files"><img src="../icons/folder-16.png" alt=""><span>Files</span></a>
+  </div>
+  <div class="d95-tray">
+    <span><a href="page.html" lang="en" hreflang="en" aria-current="page" aria-label="EN, English">EN</a><a href="page.pl.html" lang="pl" hreflang="pl" aria-label="PL, polski">PL</a></span>
+    <span class="d95-clock"></span>
+  </div>
+</nav>
+
+</body>
+</html>

@@ -38,11 +38,13 @@ test("every part of the demo shows its code, and it is the code that stands in t
   await page.waitForSelector("[data-ready]");
   for (const [id, name] of [["menus", "notes.txt"], ["film", "spheres.mp4"]]) { // these two open it in a window of its own
     await page.evaluate((i) => { Desktop95.open(i); document.querySelector(`[data-code="${i}"]`).click(); }, id);
-    await expect(page.getByRole("region", { name: `Code of ${name}` })).toBeVisible();
+    const code = page.getByRole("region", { name: `Code of ${name}` });
+    await expect(code).toBeVisible();
+    expect(flat(await code.locator("pre").textContent())).toBe(new RegExp(`<section class="d95-window" id="${id}".*?</section>`).exec(file)[0]);
   }
-  const shown = await page.locator(".demo-pair > .demo-code, [id$=-code] > .d95-body > .demo-code").allTextContents();
-  expect(shown).toHaveLength(8); // fields, list, table, tree, tabs, photos, menus, film
-  for (const code of shown) expect(file).toContain(flat(code));
+  const shown = await page.locator(".demo-pair > .demo-code").allTextContents();
+  expect(shown).toHaveLength(6); // fields, list, table, tree, tabs, photos
+  for (const code of shown) expect(file).toContain(`> ${flat(code)} </div>`); // all of it, from the first tag to the last
 });
 
 test("a screen reader finds the window, its buttons, the text and the taskbar", async ({ page }) => {

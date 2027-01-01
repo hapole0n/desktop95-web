@@ -130,8 +130,8 @@ Enter or a double click, `list.dataset.value` is the value or the text.
 </figure>
 ```
 
-Leave `controls` in, it is there for visitors without JavaScript. `data-autoplay` plays only while the film is on the screen and never when the system asks for less
-motion. `data-silent` leaves out the button for the sound.
+Leave `controls` in, it is there for visitors without JavaScript. `data-autoplay` plays only while the film is on the screen, and does not begin by itself
+when the system asks for less motion. `data-silent` leaves out the button for the sound.
 
 `<ul class="d95-photos" data-label="Title">` with links to large pictures around small ones. `data-text` on the link is a longer caption, otherwise it is the `alt` text.
 

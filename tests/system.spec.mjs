@@ -41,6 +41,18 @@ test("in high contrast the edges are lines", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await show(page, WIN.replace("data-closed", ""));
   for (const css of ["#w", "#w button:not(.d95-title *)", "#w input", "#w progress"]) expect(await page.locator(css).first().evaluate((n) => getComputedStyle(n).borderTopStyle)).toBe("solid");
+  const bar = () => page.evaluate(() => getComputedStyle(document.documentElement, "::-webkit-scrollbar").width);
+  expect(await bar()).toBe("auto"); // shadows and patterns disappear, so the scroll bars are those of the browser
+  await page.emulateMedia({ forcedColors: "none" });
+  expect(await bar()).toBe("16px");
+});
+
+test("the button of a drop-down list has the colours of the scheme", async ({ page }) => {
+  await show(page, `<select aria-label="s"><option>a</select>`, { mode: "plain" });
+  for (const [scheme, face] of [["classic", "192, 192, 192"], ["forest", "196, 200, 184"], ["night", "59, 62, 68"]]) {
+    await page.evaluate((s) => Desktop95.scheme(s), scheme);
+    expect(await page.locator("select").evaluate((n) => getComputedStyle(n).backgroundImage), scheme).toContain(`rgb(${face})`);
+  }
 });
 
 test("the light lines: a window has light grey outside and white inside, a button the other way round", async ({ page }) => {

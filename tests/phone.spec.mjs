@@ -55,12 +55,17 @@ test("everything that can be touched is at least 24 pixels high and wide", async
 });
 
 test("the pixels are even: one pixel of the desktop is a whole number of real ones", async ({ browser }) => {
-  for (const deviceScaleFactor of [2, 2.25, 2.5, 2.625, 2.75, 2.8125, 3, 3.5, 3.75, 4]) {
-    const context = await browser.newContext({ ...PHONE, deviceScaleFactor, baseURL: process.env.D95_URL }), page = await context.newPage();
+  const pixel = async (options) => {
+    const context = await browser.newContext({ ...options, baseURL: process.env.D95_URL }), page = await context.newPage();
     await page.goto("/hello.html");
     await page.waitForSelector("[data-ready]");
     const real = await page.evaluate(() => { const r = document.querySelector(".d95-window").getBoundingClientRect(), n = document.querySelector(".d95-window"); return (r.width / n.offsetWidth) * devicePixelRatio; });
-    expect(Math.abs(real - Math.round(real)), `${deviceScaleFactor}`).toBeLessThan(0.02);
     await context.close();
+    return real;
+  };
+  for (const deviceScaleFactor of [2, 2.25, 2.5, 2.625, 2.75, 2.8125, 3, 3.5, 3.75, 4]) {
+    const real = await pixel({ ...PHONE, deviceScaleFactor });
+    expect(Math.abs(real - Math.round(real)), `${deviceScaleFactor}`).toBeLessThan(0.02);
   }
+  expect(await pixel({ ...PHONE, deviceScaleFactor: 1, isMobile: false, hasTouch: false }), "a narrow window on an ordinary screen").toBe(1);
 });

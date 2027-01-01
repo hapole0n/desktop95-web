@@ -58,7 +58,6 @@
   --d95-pressed: inset 1px 1px var(--d95-dark), inset -1px -1px var(--d95-hilight), inset 2px 2px var(--d95-shadow), inset -2px -2px var(--d95-light);
   --d95-sunken: inset 1px 1px var(--d95-shadow), inset -1px -1px var(--d95-hilight), inset 2px 2px var(--d95-dark), inset -2px -2px var(--d95-light);
   --d95-thin: inset 1px 1px var(--d95-shadow), inset -1px -1px var(--d95-hilight);
-  --d95-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='17' shape-rendering='crispEdges'%3E%3Cpath fill='%23c0c0c0' d='M0 0h16v17H0z'/%3E%3Cpath fill='%23dfdfdf' d='M0 0h15v1H1v15H0z'/%3E%3Cpath fill='%23fff' d='M1 1h13v1H2v13H1z'/%3E%3Cpath fill='%23808080' d='M14 1h1v15H1v-1h13z'/%3E%3Cpath d='M15 0h1v17H0v-1h15zM4 7h7v1h-1v1H9v1H8v1H7v-1H6V9H5V8H4z'/%3E%3C/svg%3E"); /* the button of a drop-down list */
   --d95-dither: repeating-conic-gradient(var(--d95-hilight) 0 25%, var(--d95-face) 0 50%) 0 0/2px 2px;
   --d95-check: polygon(7px 0, 6px 0, 6px 1px, 5px 1px, 5px 2px, 4px 2px, 4px 3px, 3px 3px, 3px 4px, 2px 4px, 2px 3px, 1px 3px, 1px 2px, 0 2px,
     0 5px, 1px 5px, 1px 6px, 2px 6px, 2px 7px, 3px 7px, 3px 6px, 4px 6px, 4px 5px, 5px 5px, 5px 4px, 6px 4px, 6px 3px, 7px 3px);
@@ -68,8 +67,8 @@
   font: 12px/15px var(--d95-font); color: var(--d95-ink);
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
-.d95[data-scheme="night"] { --d95-dither: var(--d95-shadow); --d95-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='17' shape-rendering='crispEdges'%3E%3Cpath fill='%233b3e44' d='M0 0h16v17H0z'/%3E%3Cpath fill='%234c5058' d='M0 0h15v1H1v15H0z'/%3E%3Cpath fill='%23878d98' d='M1 1h13v1H2v13H1z'/%3E%3Cpath fill='%2325272b' d='M14 1h1v15H1v-1h13z'/%3E%3Cpath d='M15 0h1v17H0v-1h15z'/%3E%3Cpath fill='%23f2f2f2' d='M4 7h7v1h-1v1H9v1H8v1H7v-1H6V9H5V8H4z'/%3E%3C/svg%3E"); }
-@media (prefers-color-scheme: dark) { .d95:not([data-scheme]) { --d95-dither: var(--d95-shadow); --d95-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='17' shape-rendering='crispEdges'%3E%3Cpath fill='%233b3e44' d='M0 0h16v17H0z'/%3E%3Cpath fill='%234c5058' d='M0 0h15v1H1v15H0z'/%3E%3Cpath fill='%23878d98' d='M1 1h13v1H2v13H1z'/%3E%3Cpath fill='%2325272b' d='M14 1h1v15H1v-1h13z'/%3E%3Cpath d='M15 0h1v17H0v-1h15z'/%3E%3Cpath fill='%23f2f2f2' d='M4 7h7v1h-1v1H9v1H8v1H7v-1H6V9H5V8H4z'/%3E%3C/svg%3E"); } }
+.d95[data-scheme="night"] { --d95-dither: var(--d95-shadow); }
+@media (prefers-color-scheme: dark) { .d95:not([data-scheme]) { --d95-dither: var(--d95-shadow); } }
 .d95:not(:root), .d95:root > body { zoom: var(--d95-zoom, 1); }
 .d95 .d95 { zoom: 1; }
 .d95 *, .d95 ::before, .d95 ::after { box-sizing: border-box; }
@@ -118,9 +117,13 @@
 .d95 :where(input, textarea, select):focus-visible { outline: 1px dotted currentColor; outline-offset: -4px; }
 .d95 :where(textarea) { height: auto; min-height: 60px; resize: vertical; }
 .d95 :where(select[multiple], select[size]:not([size="1"])) { height: auto; padding: 2px; }
-.d95 :where(select:not([multiple], [size])) { /* the arrow button of a list that opens */
-  padding-right: 22px; background: var(--d95-paper) no-repeat right 2px center;
-  background-image: var(--d95-drop);
+.d95 :where(select:not([multiple], [size])) { /* the button of a list that opens. Areas lie one on another: 7, 5, 3 and 1 pixels make the arrow, five more, each a little larger than the one above it, the edges */
+  --dot: linear-gradient(var(--d95-ink) 0 0);
+  padding-right: 22px;
+  background: var(--dot) right 7px top calc(50% - 1px)/7px 1px, var(--dot) right 8px top calc(50% - .5px)/5px 2px, var(--dot) right 9px top 50%/3px 3px, var(--dot) right 10px top calc(50% + .5px)/1px 4px,
+    linear-gradient(var(--d95-face) 0 0) right 4px top 4px/12px calc(100% - 8px), linear-gradient(var(--d95-hilight) 0 0) right 4px top 3px/13px calc(100% - 7px), linear-gradient(var(--d95-shadow) 0 0) right 3px top 3px/14px calc(100% - 6px),
+    linear-gradient(var(--d95-light) 0 0) right 3px top 2px/15px calc(100% - 5px), linear-gradient(var(--d95-dark) 0 0) right 2px top 2px/16px calc(100% - 4px) var(--d95-paper);
+  background-repeat: no-repeat;
 }
 .d95 label { display: inline-flex; align-items: center; gap: 6px; }
 .d95 :where(input[type="checkbox"], input[type="radio"]) { appearance: none; flex: none; position: relative; }
@@ -395,24 +398,26 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
 
 /* ---------- 13. Scroll bars. Firefox knows only two colours. ---------- */
 @supports not selector(::-webkit-scrollbar) { .d95 { scrollbar-color: var(--d95-shadow) var(--d95-light); } }
-.d95 ::-webkit-scrollbar, :root.d95::-webkit-scrollbar { width: 16px; height: 16px; }
-.d95 ::-webkit-scrollbar-track, :root.d95::-webkit-scrollbar-track { background: var(--d95-dither); }
-.d95 ::-webkit-scrollbar-thumb, :root.d95::-webkit-scrollbar-thumb { min-height: 20px; min-width: 20px; background: var(--d95-face); box-shadow: var(--d95-frame); }
-.d95 ::-webkit-scrollbar-corner { background: var(--d95-face); }
-.d95 ::-webkit-scrollbar-button:single-button, :root.d95::-webkit-scrollbar-button:single-button {
-  display: block; width: 16px; height: 16px; box-shadow: var(--d95-frame); --dot: linear-gradient(var(--d95-ink) 0 0) no-repeat; /* an arrow is four lines of 1, 3, 5 and 7 pixels */
-}
-.d95 ::-webkit-scrollbar-button:single-button:vertical:decrement, :root.d95::-webkit-scrollbar-button:single-button:vertical:decrement {
-  background: var(--dot) 7px 6px/1px 1px, var(--dot) 6px 7px/3px 1px, var(--dot) 5px 8px/5px 1px, var(--dot) 4px 9px/7px 1px, var(--d95-face);
-}
-.d95 ::-webkit-scrollbar-button:single-button:vertical:increment, :root.d95::-webkit-scrollbar-button:single-button:vertical:increment {
-  background: var(--dot) 4px 6px/7px 1px, var(--dot) 5px 7px/5px 1px, var(--dot) 6px 8px/3px 1px, var(--dot) 7px 9px/1px 1px, var(--d95-face);
-}
-.d95 ::-webkit-scrollbar-button:single-button:horizontal:decrement {
-  background: var(--dot) 6px 7px/1px 1px, var(--dot) 7px 6px/1px 3px, var(--dot) 8px 5px/1px 5px, var(--dot) 9px 4px/1px 7px, var(--d95-face);
-}
-.d95 ::-webkit-scrollbar-button:single-button:horizontal:increment {
-  background: var(--dot) 6px 4px/1px 7px, var(--dot) 7px 5px/1px 5px, var(--dot) 8px 6px/1px 3px, var(--dot) 9px 7px/1px 1px, var(--d95-face);
+@media (forced-colors: none) { /* in high contrast everything here would be invisible, so there the browser draws its own */
+  .d95 ::-webkit-scrollbar, :root.d95::-webkit-scrollbar { width: 16px; height: 16px; }
+  .d95 ::-webkit-scrollbar-track, :root.d95::-webkit-scrollbar-track { background: var(--d95-dither); }
+  .d95 ::-webkit-scrollbar-thumb, :root.d95::-webkit-scrollbar-thumb { min-height: 20px; min-width: 20px; background: var(--d95-face); box-shadow: var(--d95-frame); }
+  .d95 ::-webkit-scrollbar-corner { background: var(--d95-face); }
+  .d95 ::-webkit-scrollbar-button:single-button, :root.d95::-webkit-scrollbar-button:single-button {
+    display: block; width: 16px; height: 16px; box-shadow: var(--d95-frame); --dot: linear-gradient(var(--d95-ink) 0 0) no-repeat; /* an arrow is four areas, 1, 3, 5 and 7 pixels wide. They overlap, so that no gap opens when the page is enlarged */
+  }
+  .d95 ::-webkit-scrollbar-button:single-button:vertical:decrement, :root.d95::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background: var(--dot) 7px 6px/1px 4px, var(--dot) 6px 7px/3px 3px, var(--dot) 5px 8px/5px 2px, var(--dot) 4px 9px/7px 1px, var(--d95-face);
+  }
+  .d95 ::-webkit-scrollbar-button:single-button:vertical:increment, :root.d95::-webkit-scrollbar-button:single-button:vertical:increment {
+    background: var(--dot) 4px 6px/7px 1px, var(--dot) 5px 6px/5px 2px, var(--dot) 6px 6px/3px 3px, var(--dot) 7px 6px/1px 4px, var(--d95-face);
+  }
+  .d95 ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background: var(--dot) 6px 7px/4px 1px, var(--dot) 7px 6px/3px 3px, var(--dot) 8px 5px/2px 5px, var(--dot) 9px 4px/1px 7px, var(--d95-face);
+  }
+  .d95 ::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background: var(--dot) 6px 4px/1px 7px, var(--dot) 6px 5px/2px 5px, var(--dot) 6px 6px/3px 3px, var(--dot) 6px 7px/4px 1px, var(--d95-face);
+  }
 }
 
 /* ---------- 14. Fingers and phones ---------- */
@@ -442,6 +447,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 .d95-start.d95-menu { max-height: calc(100vh / var(--d95-zoom) - 44px); overflow-y: auto; }
   .d95 .d95-start li.is-open > ul { position: static; padding: 0 0 0 14px; box-shadow: none; } /* there is no room beside the start menu */
 }
+@media (max-width: 640px) and (resolution: 1dppx) { .d95 { --d95-zoom: 1; } } /* a narrow window on an ordinary screen */
 @media (max-width: 640px) and (resolution: 2dppx) { .d95 { --d95-zoom: 1.5; } }
 @media (max-width: 640px) and (resolution: 4dppx) { .d95 { --d95-zoom: 1.5; } }
 @media (max-width: 640px) and (resolution: 2.5dppx) { .d95 { --d95-zoom: 1.6; } }
@@ -459,7 +465,7 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 progress { border: 1px solid; }
   .d95 progress::-webkit-progress-value { forced-color-adjust: none; background: Highlight; }
   .d95 progress::-moz-progress-bar { forced-color-adjust: none; background: Highlight; }
-  .d95 :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { appearance: auto; clip-path: none; }
+  .d95 :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress, select:not([multiple], [size])) { appearance: auto; clip-path: none; }
   .d95 :is(input[type="checkbox"], input[type="radio"])::before, .d95 input[type="radio"]::after { display: none; }
   .d95 :is([aria-selected="true"], [aria-pressed="true"], [aria-current], .is-active > .d95-title) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .d95 :is(.d95-menu, .d95-menubar ul) :is([aria-checked]::before, [aria-haspopup]::after) { forced-color-adjust: none; background: currentColor; }

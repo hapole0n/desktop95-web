@@ -47,6 +47,27 @@ test("in high contrast the edges are lines", async ({ page }) => {
   expect(await bar()).toBe("16px");
 });
 
+test("in high contrast the marks in menus and trees can be seen", async ({ page }) => {
+  await show(page, `<section class="d95-window" id="w"><h2>w</h2><ul class="d95-menubar" aria-label="m"><li><button>View</button><ul><li><button data-check="on">checked</button></li><li><button>more</button><ul><li><button>x</button></li></ul></li>
+    <li><button disabled>off</button></li></ul></li></ul><ul class="d95-tree"><li><details><summary>closed</summary><ul><li>y</li></ul></details></li></ul></section>`);
+  /** How many colours a small area of the page shows. One colour: there is nothing to be seen. */
+  const colours = async (css, place) => {
+    const b = await page.locator(css).boundingBox(), png = await page.screenshot({ clip: place(b) });
+    return page.evaluate(async (code) => { const i = new Image(); i.src = `data:image/png;base64,${code}`; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return new Set(new Uint32Array(c.getImageData(0, 0, i.width, i.height).data.buffer)).size; }, png.toString("base64"));
+  };
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    await page.locator(".d95-menubar > li > button").press("ArrowDown"); // the menu is open, its first item has the focus
+    const middle = (b) => b.y + b.height / 2 - 4;
+    expect(await colours('[data-check="on"]', (b) => ({ x: b.x + 8, y: middle(b), width: 7, height: 7 })), `${colorScheme}: check mark`).toBe(2);
+    expect(await colours('[aria-haspopup]:has(+ ul [role="menuitem"]):not(.d95-menubar > li > *)', (b) => ({ x: b.x + b.width - 12, y: middle(b), width: 4, height: 7 })), `${colorScheme}: arrow`).toBe(2);
+    const [on, off] = await page.evaluate(() => ['[data-check="on"]', '[aria-disabled="true"]'].map((c) => getComputedStyle(document.querySelector(c)).color));
+    expect(off, `${colorScheme}: disabled`).not.toBe(on);
+    await page.keyboard.press("Escape");
+    expect(await colours("summary", (b) => ({ x: b.x + 1, y: b.y + b.height / 2 - 3, width: 7, height: 6 })), `${colorScheme}: plus`).toBe(2);
+  }
+});
+
 test("the button of a drop-down list has the colours of the scheme", async ({ page }) => {
   await show(page, `<select aria-label="s"><option>a</select>`, { mode: "plain" });
   for (const [scheme, face] of [["classic", "192, 192, 192"], ["forest", "196, 200, 184"], ["night", "59, 62, 68"]]) {

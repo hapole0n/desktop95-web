@@ -468,7 +468,9 @@ body.d95-desktop[data-ready] { position: fixed; inset: 0; min-height: 0; }
   .d95 :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress, select:not([multiple], [size])) { appearance: auto; clip-path: none; }
   .d95 :is(input[type="checkbox"], input[type="radio"])::before, .d95 input[type="radio"]::after { display: none; }
   .d95 :is([aria-selected="true"], [aria-pressed="true"], [aria-current], .is-active > .d95-title) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .d95 :is(.d95-menu, .d95-menubar ul) :is([aria-checked]::before, [aria-haspopup]::after) { forced-color-adjust: none; background: currentColor; }
+  .d95 :is(.d95-menu, .d95-menubar ul) [aria-checked]::before, .d95 :is(.d95-menu, .d95-menubar ul) [aria-haspopup]::after { forced-color-adjust: none; background: ButtonText; }
+  .d95 :is(.d95-menu, .d95-menubar ul) [aria-disabled="true"] { color: GrayText; }
+  .d95 .d95-tree summary::before { forced-color-adjust: none; --d95-paper: Canvas; --d95-paper-ink: CanvasText; border-color: CanvasText; }
 }
 @media print {
   .d95-taskbar, .d95-title button, .d95-play { display: none !important; }

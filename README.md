@@ -177,6 +177,7 @@ other work. All numbers are in [results.json](results.json), `node tools/measure
 | every question dimmed the desktop with a pattern of dots | the text of the windows behind it could not be read | nothing is dimmed, as in 1995, a click beside the question makes its title blink |
 | submenus unfolded inside the start menu | the tests asked whether they can be seen, not where, it showed only in the film of this page | they open beside the menu, a test measures the place |
 | the long page moved a little when the script arrived | the test of the layout shift measured 0.0016: buttons under the film, start button, clock | the style sheet keeps their places free, the test allows less than 0.001 |
+| the test pictures at 2x were the same files as at 1x | both files had the same size to the byte: Playwright saves one pixel for a CSS pixel unless it is told otherwise | the pictures keep the real pixels of the screen, 2x for the desktop, 3x for the phone |
 
 ## Others
 

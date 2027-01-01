@@ -1,4 +1,4 @@
-// Golden pictures at 1x and 2x: every change of the look shows up here. New ones: npx playwright test look --update-snapshots
+// Golden pictures at 1x and 2x, the phone at 3x: every change of the look shows up here. New ones: npx playwright test look --update-snapshots
 // They were taken with Chromium on Linux with the pixel letters, on other systems this file is skipped.
 import { expect, test } from "./kit.mjs";
 

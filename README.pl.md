@@ -175,6 +175,7 @@ Wszystkie liczby są w [results.json](results.json), a `node tools/measure.mjs` 
 | każde pytanie przyciemniało pulpit wzorem z kropek | nie dało się czytać okien leżących pod spodem | nic się nie przyciemnia, tak jak w 1995 roku, a kliknięcie obok pytania sprawia, że mruga jego tytuł |
 | podmenu rozwijały się wewnątrz menu Start | testy pytały, czy je widać, a nie gdzie, wyszło to dopiero na filmie z tej strony | otwierają się obok menu, test mierzy ich położenie |
 | długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
+| obrazy testowe w skali 2x były tymi samymi plikami co w skali 1x | oba pliki miały co do bajta ten sam rozmiar: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
 
 ## Inne zestawy
 

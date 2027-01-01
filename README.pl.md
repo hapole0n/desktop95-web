@@ -156,15 +156,15 @@ Mają 435 znaków: alfabet łaciński z literami polskimi, czeskimi, węgierskim
 
 | Plik | Po spakowaniu (gzip) | Bez pakowania |
 |---|---:|---:|
-| `desktop95.css` | 9,8 KB | 42,8 KB |
+| `desktop95.css` | 9,8 KB | 43,0 KB |
 | `desktop95.js` z komentarzami | 17,6 KB | 55,1 KB |
 | pikselowe litery, opcjonalnie | | 41,4 KB w 6 plikach |
 
 | Okna na stronie | Pulpit | Długa strona |
 |---|---:|---:|
-| 1 | 4,4 ms | |
-| 10 | 14,5 ms | 5,2 ms |
-| 50 | 72,4 ms | 12,7 ms |
+| 1 | 4,2 ms | |
+| 10 | 13,6 ms | 4,8 ms |
+| 50 | 70 ms | 13,3 ms |
 
 Czas od chwili, gdy HTML jest gotowy, do chwili, gdy działa każde okno, mediana z 21 wczytań, Chromium 161 na dwóch rdzeniach procesora w spokojnej chwili.
 Gdy te same rdzenie były zajęte innymi programami, trwało to mniej więcej dwa razy dłużej. Rozmiary, czasy, kontrast i długości tego wiersza są w
@@ -181,7 +181,7 @@ Gdy te same rdzenie były zajęte innymi programami, trwało to mniej więcej dw
 | podmenu rozwijały się wewnątrz menu Start | testy pytały, czy je widać, a nie gdzie, wyszło to dopiero na filmie z tej strony | otwierają się obok menu, test mierzy ich położenie |
 | długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
 | obrazy testowe w skali 2x nie miały więcej pikseli niż w skali 1x | dziewięć z jedenastu par było co do bajta tym samym plikiem: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
-| w trybie wysokiego kontrastu znikały pasek postępu i paski przewijania | system usuwa cienie i wzory, a te części nie miały nic innego. Żaden test ich nie sprawdzał | pasek postępu ma ramkę i kolory systemu, paski przewijania rysuje przeglądarka, test sprawdza jedno i drugie |
+| w trybie wysokiego kontrastu znikały pasek postępu, paski przewijania i znaczniki w menu | system usuwa cienie i tła, a te części nie miały nic innego. Reguła dla znaczników istniała, ale nigdy nie działała, bo `:is()` nie przyjmuje `::before` | znaczniki i pasek postępu mają kolory systemu, paski przewijania rysuje przeglądarka, sprawdzają to dwa testy |
 | na końcu długiej strony niebieski bywał tytuł niewłaściwego okna | jeden test nie przeszedł w 17 z 60 uruchomień: dwa obiekty `IntersectionObserver` zgłaszają się w tej samej chwili, a przeglądarka nie gwarantuje kolejności | każdy zapisuje tylko to, co sam widzi, decyduje jedna wspólna funkcja, a test wymusza odwrotną kolejność |
 
 ## Inne zestawy
@@ -197,7 +197,7 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # limit rozmiaru, potem testy w Chromium (107)
+npm test                      # limit rozmiaru, potem testy w Chromium (108)
 node tests/firefox.mjs        # krótki test w Firefoksie, potrzebuje programu geckodriver
 node tools/serve.mjs          # wypisuje adres dema, podwójne kliknięcie index.html też działa
 ```

@@ -1,0 +1,547 @@
+{
+ "size": {
+  "css_gzip": 9925,
+  "js_gzip": 17827,
+  "css": 43498,
+  "js": 55963,
+  "letters": {
+   "files": 6,
+   "bytes": 42388
+  }
+ },
+ "lines_of_the_first_page": 19,
+ "contrast": {
+  "lowest_text": {
+   "scheme": "forest",
+   "where": "links in a window",
+   "contrast": 4.59
+  },
+  "table": [
+   {
+    "scheme": "classic",
+    "pairs": [
+     {
+      "text": "ink",
+      "on": "face",
+      "where": "text on windows and buttons",
+      "need": 4.5,
+      "contrast": 11.54
+     },
+     {
+      "text": "dim",
+      "on": "face",
+      "where": "secondary text",
+      "need": 4.5,
+      "contrast": 5.02
+     },
+     {
+      "text": "link",
+      "on": "face",
+      "where": "links in a window",
+      "need": 4.5,
+      "contrast": 6.55
+     },
+     {
+      "text": "paper-ink",
+      "on": "paper",
+      "where": "text on paper",
+      "need": 4.5,
+      "contrast": 21
+     },
+     {
+      "text": "link",
+      "on": "paper",
+      "where": "links on paper",
+      "need": 4.5,
+      "contrast": 11.92
+     },
+     {
+      "text": "title-ink",
+      "on": "title",
+      "where": "title of the active window",
+      "need": 4.5,
+      "contrast": 16
+     },
+     {
+      "text": "idle-ink",
+      "on": "idle",
+      "where": "title of the other windows",
+      "need": 4.5,
+      "contrast": 5.25
+     },
+     {
+      "text": "mark-ink",
+      "on": "mark",
+      "where": "chosen line, open menu",
+      "need": 4.5,
+      "contrast": 16
+     },
+     {
+      "text": "desk-ink",
+      "on": "desk",
+      "where": "names of the shortcuts",
+      "need": 4.5,
+      "contrast": 4.77
+     },
+     {
+      "text": "tip-ink",
+      "on": "tip",
+      "where": "tooltip",
+      "need": 4.5,
+      "contrast": 20.64
+     },
+     {
+      "text": "dark hilight",
+      "on": "face",
+      "where": "edge of buttons and fields",
+      "need": 3,
+      "contrast": 11.54
+     }
+    ]
+   },
+   {
+    "scheme": "forest",
+    "pairs": [
+     {
+      "text": "ink",
+      "on": "face",
+      "where": "text on windows and buttons",
+      "need": 4.5,
+      "contrast": 12.3
+     },
+     {
+      "text": "dim",
+      "on": "face",
+      "where": "secondary text",
+      "need": 4.5,
+      "contrast": 5.41
+     },
+     {
+      "text": "link",
+      "on": "face",
+      "where": "links in a window",
+      "need": 4.5,
+      "contrast": 4.59
+     },
+     {
+      "text": "paper-ink",
+      "on": "paper",
+      "where": "text on paper",
+      "need": 4.5,
+      "contrast": 21
+     },
+     {
+      "text": "link",
+      "on": "paper",
+      "where": "links on paper",
+      "need": 4.5,
+      "contrast": 7.83
+     },
+     {
+      "text": "title-ink",
+      "on": "title",
+      "where": "title of the active window",
+      "need": 4.5,
+      "contrast": 10.15
+     },
+     {
+      "text": "idle-ink",
+      "on": "idle",
+      "where": "title of the other windows",
+      "need": 4.5,
+      "contrast": 5.49
+     },
+     {
+      "text": "mark-ink",
+      "on": "mark",
+      "where": "chosen line, open menu",
+      "need": 4.5,
+      "contrast": 10.15
+     },
+     {
+      "text": "desk-ink",
+      "on": "desk",
+      "where": "names of the shortcuts",
+      "need": 4.5,
+      "contrast": 7.58
+     },
+     {
+      "text": "tip-ink",
+      "on": "tip",
+      "where": "tooltip",
+      "need": 4.5,
+      "contrast": 20.64
+     },
+     {
+      "text": "dark hilight",
+      "on": "face",
+      "where": "edge of buttons and fields",
+      "need": 3,
+      "contrast": 12.3
+     }
+    ]
+   },
+   {
+    "scheme": "plum",
+    "pairs": [
+     {
+      "text": "ink",
+      "on": "face",
+      "where": "text on windows and buttons",
+      "need": 4.5,
+      "contrast": 11.89
+     },
+     {
+      "text": "dim",
+      "on": "face",
+      "where": "secondary text",
+      "need": 4.5,
+      "contrast": 5.44
+     },
+     {
+      "text": "link",
+      "on": "face",
+      "where": "links in a window",
+      "need": 4.5,
+      "contrast": 5.39
+     },
+     {
+      "text": "paper-ink",
+      "on": "paper",
+      "where": "text on paper",
+      "need": 4.5,
+      "contrast": 21
+     },
+     {
+      "text": "link",
+      "on": "paper",
+      "where": "links on paper",
+      "need": 4.5,
+      "contrast": 9.51
+     },
+     {
+      "text": "title-ink",
+      "on": "title",
+      "where": "title of the active window",
+      "need": 4.5,
+      "contrast": 10.95
+     },
+     {
+      "text": "idle-ink",
+      "on": "idle",
+      "where": "title of the other windows",
+      "need": 4.5,
+      "contrast": 5.76
+     },
+     {
+      "text": "mark-ink",
+      "on": "mark",
+      "where": "chosen line, open menu",
+      "need": 4.5,
+      "contrast": 10.95
+     },
+     {
+      "text": "desk-ink",
+      "on": "desk",
+      "where": "names of the shortcuts",
+      "need": 4.5,
+      "contrast": 10.2
+     },
+     {
+      "text": "tip-ink",
+      "on": "tip",
+      "where": "tooltip",
+      "need": 4.5,
+      "contrast": 20.64
+     },
+     {
+      "text": "dark hilight",
+      "on": "face",
+      "where": "edge of buttons and fields",
+      "need": 3,
+      "contrast": 11.89
+     }
+    ]
+   },
+   {
+    "scheme": "sand",
+    "pairs": [
+     {
+      "text": "ink",
+      "on": "face",
+      "where": "text on windows and buttons",
+      "need": 4.5,
+      "contrast": 13.21
+     },
+     {
+      "text": "dim",
+      "on": "face",
+      "where": "secondary text",
+      "need": 4.5,
+      "contrast": 5.58
+     },
+     {
+      "text": "link",
+      "on": "face",
+      "where": "links in a window",
+      "need": 4.5,
+      "contrast": 5.05
+     },
+     {
+      "text": "paper-ink",
+      "on": "paper",
+      "where": "text on paper",
+      "need": 4.5,
+      "contrast": 20.63
+     },
+     {
+      "text": "link",
+      "on": "paper",
+      "where": "links on paper",
+      "need": 4.5,
+      "contrast": 7.89
+     },
+     {
+      "text": "title-ink",
+      "on": "title",
+      "where": "title of the active window",
+      "need": 4.5,
+      "contrast": 8.53
+     },
+     {
+      "text": "idle-ink",
+      "on": "idle",
+      "where": "title of the other windows",
+      "need": 4.5,
+      "contrast": 5.49
+     },
+     {
+      "text": "mark-ink",
+      "on": "mark",
+      "where": "chosen line, open menu",
+      "need": 4.5,
+      "contrast": 8.53
+     },
+     {
+      "text": "desk-ink",
+      "on": "desk",
+      "where": "names of the shortcuts",
+      "need": 4.5,
+      "contrast": 5.81
+     },
+     {
+      "text": "tip-ink",
+      "on": "tip",
+      "where": "tooltip",
+      "need": 4.5,
+      "contrast": 20.64
+     },
+     {
+      "text": "dark hilight",
+      "on": "face",
+      "where": "edge of buttons and fields",
+      "need": 3,
+      "contrast": 13.21
+     }
+    ]
+   },
+   {
+    "scheme": "night",
+    "pairs": [
+     {
+      "text": "ink",
+      "on": "face",
+      "where": "text on windows and buttons",
+      "need": 4.5,
+      "contrast": 9.57
+     },
+     {
+      "text": "dim",
+      "on": "face",
+      "where": "secondary text",
+      "need": 4.5,
+      "contrast": 6.39
+     },
+     {
+      "text": "link",
+      "on": "face",
+      "where": "links in a window",
+      "need": 4.5,
+      "contrast": 5.9
+     },
+     {
+      "text": "paper-ink",
+      "on": "paper",
+      "where": "text on paper",
+      "need": 4.5,
+      "contrast": 15.85
+     },
+     {
+      "text": "link",
+      "on": "paper",
+      "where": "links on paper",
+      "need": 4.5,
+      "contrast": 9.78
+     },
+     {
+      "text": "title-ink",
+      "on": "title",
+      "where": "title of the active window",
+      "need": 4.5,
+      "contrast": 8.06
+     },
+     {
+      "text": "idle-ink",
+      "on": "idle",
+      "where": "title of the other windows",
+      "need": 4.5,
+      "contrast": 6.92
+     },
+     {
+      "text": "mark-ink",
+      "on": "mark",
+      "where": "chosen line, open menu",
+      "need": 4.5,
+      "contrast": 6.19
+     },
+     {
+      "text": "desk-ink",
+      "on": "desk",
+      "where": "names of the shortcuts",
+      "need": 4.5,
+      "contrast": 15.34
+     },
+     {
+      "text": "tip-ink",
+      "on": "tip",
+      "where": "tooltip",
+      "need": 4.5,
+      "contrast": 9.67
+     },
+     {
+      "text": "dark hilight",
+      "on": "face",
+      "where": "edge of buttons and fields",
+      "need": 3,
+      "contrast": 3.21
+     }
+    ]
+   },
+   {
+    "scheme": "system",
+    "pairs": [
+     {
+      "text": "ink",
+      "on": "face",
+      "where": "text on windows and buttons",
+      "need": 4.5,
+      "contrast": 9.57
+     },
+     {
+      "text": "dim",
+      "on": "face",
+      "where": "secondary text",
+      "need": 4.5,
+      "contrast": 6.39
+     },
+     {
+      "text": "link",
+      "on": "face",
+      "where": "links in a window",
+      "need": 4.5,
+      "contrast": 5.9
+     },
+     {
+      "text": "paper-ink",
+      "on": "paper",
+      "where": "text on paper",
+      "need": 4.5,
+      "contrast": 15.85
+     },
+     {
+      "text": "link",
+      "on": "paper",
+      "where": "links on paper",
+      "need": 4.5,
+      "contrast": 9.78
+     },
+     {
+      "text": "title-ink",
+      "on": "title",
+      "where": "title of the active window",
+      "need": 4.5,
+      "contrast": 8.06
+     },
+     {
+      "text": "idle-ink",
+      "on": "idle",
+      "where": "title of the other windows",
+      "need": 4.5,
+      "contrast": 6.92
+     },
+     {
+      "text": "mark-ink",
+      "on": "mark",
+      "where": "chosen line, open menu",
+      "need": 4.5,
+      "contrast": 6.19
+     },
+     {
+      "text": "desk-ink",
+      "on": "desk",
+      "where": "names of the shortcuts",
+      "need": 4.5,
+      "contrast": 15.34
+     },
+     {
+      "text": "tip-ink",
+      "on": "tip",
+      "where": "tooltip",
+      "need": 4.5,
+      "contrast": 9.67
+     },
+     {
+      "text": "dark hilight",
+      "on": "face",
+      "where": "edge of buttons and fields",
+      "need": 3,
+      "contrast": 3.21
+     }
+    ]
+   }
+  ]
+ },
+ "time": {
+  "browser": "Chromium 161.0.8219.4",
+  "cores": 2,
+  "note": "median of 21 loads, on a shared computer",
+  "ready": [
+   {
+    "mode": "desktop",
+    "windows": 1,
+    "ms": 0
+   },
+   {
+    "mode": "desktop",
+    "windows": 10,
+    "ms": 0
+   },
+   {
+    "mode": "desktop",
+    "windows": 50,
+    "ms": 0
+   },
+   {
+    "mode": "page",
+    "windows": 10,
+    "ms": 0
+   },
+   {
+    "mode": "page",
+    "windows": 50,
+    "ms": 0
+   }
+  ],
+  "open_a_window_ms": 3.2
+ }
+}

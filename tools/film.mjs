@@ -77,10 +77,10 @@ class Stage {
   async click(css, where, seconds) { await this.go(...(await this.at(css, where)), seconds); await this.page.mouse.down(); await this.wait(0.12); await this.page.mouse.up(); await this.wait(0.12); }
   async drag(css, where, dx, dy, seconds) { await this.go(...(await this.at(css, where))); await this.page.mouse.down(); await this.go(this.x + dx, this.y + dy, seconds); await this.page.mouse.up(); await this.wait(0.1); }
 
-  /** A key, written on a cap at the lower edge, so that everybody sees what is pressed. */
+  /** A key, written on a cap beside the shortcuts, so that everybody sees what is pressed. */
   async press(key, seconds = 0.45) {
     const name = { ArrowDown: "↓", ArrowUp: "↑", ArrowLeft: "←", ArrowRight: "→", Escape: "Esc", " ": "Space" }[key] ?? key.replace("Shift+", "Shift ");
-    await this.page.evaluate((t) => { let c = document.getElementById("cap"); if (!c) { c = document.createElement("kbd"); c.id = "cap"; Object.assign(c.style, { position: "fixed", right: "14px", top: "12px", zIndex: 2147483647, font: '700 22px/26px "Okna Head", sans-serif', padding: "8px 16px 10px" }); } (document.querySelector("dialog[open]") ?? document.body).append(c); c.textContent = t; c.style.boxShadow = "var(--d95-pressed)"; }, name);
+    await this.page.evaluate((t) => { let c = document.getElementById("cap"); if (!c) { c = document.createElement("kbd"); c.id = "cap"; Object.assign(c.style, { position: "fixed", left: "88px", top: "300px", minWidth: "60px", textAlign: "center", zIndex: 2147483647, font: '700 22px/26px "Okna Head", sans-serif', padding: "8px 16px 10px" }); } (document.querySelector("dialog[open]") ?? document.body).append(c); c.textContent = t; c.style.boxShadow = "var(--d95-pressed)"; }, name);
     await this.wait(0.08);
     await this.page.keyboard.press(key);
     await this.wait(0.12);
@@ -171,6 +171,7 @@ const FILMS = {
       await page.evaluate(() => { Desktop95.desks[0].find("tabs").open({ calm: true }); });
       await s.wait(0.6);
       const all = async (keys, seconds) => { for (const k of keys) await s.press(k, seconds); };
+      await page.evaluate(() => { const start = document.createElement("span"); start.tabIndex = -1; document.body.prepend(start); start.focus(); start.remove(); }); // Tab begins at the first shortcut
       await all(["Tab", "ArrowDown", "ArrowDown", "Enter"], 0.42); // a shortcut opens a window
       await s.wait(0.3);
       await all(["Tab", "Enter", "m", "Enter"], 0.42); // the menu of the window: Move

@@ -32,6 +32,18 @@ for (const box of document.querySelectorAll("[data-sample]")) {
   box.append(name, pair);
 }
 
+/* Menus and Film have no room for their code: a button opens it in a window of its own. */
+for (const b of document.querySelectorAll("[data-code]")) {
+  const id = b.dataset.code, title = $(id).querySelector("h2").textContent, html = tidy(`\n${$(id).outerHTML}`);
+  b.addEventListener("click", () => {
+    const code = document.createElement("pre");
+    code.className = "d95-paper demo-code";
+    code.style.maxHeight = "none"; // one scroll bar, that of the window, which the keyboard reaches by itself
+    code.append(paint(html));
+    Desktop95.open({ id: `${id}-code`, title: `Code of ${title}`, icon: "icons/term-16.png", body: code, x: 120, y: 60, w: 560, h: html.split("\n").length > 16 ? 360 : undefined });
+  });
+}
+
 /* colours */
 const SCHEMES = { "": "System", classic: "Classic", forest: "Forest", plum: "Plum", sand: "Sand", night: "Night" };
 const choose = (name) => {
@@ -72,7 +84,7 @@ const act = {
   close() { Desktop95.desks[0].find("menus").close(); },
   wrap(b) { note.classList.toggle("long", b.getAttribute("aria-checked") !== "true"); },
   small() { note.classList.remove("large"); }, large() { note.classList.add("large"); },
-  about() { Desktop95.dialog({ title: "About notes", text: "A window with a menu bar, a toolbar and a status bar.\nThe program behind it has 20 lines." }); },
+  about() { Desktop95.dialog({ title: "About notes", text: "A window with a menu bar, a toolbar and a status bar.\nThe program behind it has 24 lines." }); },
 };
 note.addEventListener("input", state);
 $("menus").addEventListener("click", (e) => { const b = e.target.closest("[data-note]"); if (b) act[b.dataset.note](b); });

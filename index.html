@@ -30,7 +30,7 @@
 
 <section class="d95-window" id="controls" data-x="560" data-y="24" data-w="640">
   <h2><img src="icons/window-16.png" alt="">Buttons and fields</h2>
-  <div data-sample="Plain HTML elements, no classes">
+  <div data-sample="Plain HTML elements, only the row and the default button have a class">
     <p class="d95-row">
       <button class="d95-default">OK</button>
       <button>Cancel</button>
@@ -43,7 +43,7 @@
       <label><input type="checkbox" checked> In colour</label>
     </fieldset>
     <p><label>Name <input value="report.txt" size="14"></label></p>
-    <p><label>Paper <select><option>A4<option>A5<option>Letter</select></label></p>
+    <p><label>Paper <select><option>A4</option><option>A5</option><option>Letter</option></select></label></p>
     <p><label>Speed <input type="range" value="60"></label></p>
     <progress value="64" max="100" aria-label="Printing"></progress>
   </div>
@@ -73,7 +73,7 @@
       </ul>
     </li>
     <li><button>Help</button>
-      <ul><li><button data-note="about">About notes</button></li></ul>
+      <ul><li><button data-code="menus">Code of this window</button></li><li><button data-note="about">About notes</button></li></ul>
     </li>
   </ul>
   <div class="d95-toolbar" role="group" aria-label="Notes">
@@ -157,6 +157,7 @@ Change this text and close the window: it asks first.</textarea>
     <video src="demo/media/spheres.mp4" poster="demo/media/spheres.webp" width="960" height="540"
       controls playsinline muted loop preload="metadata" data-silent data-autoplay aria-label="A camera flies around chrome balls on a chessboard"></video>
   </figure>
+  <p class="d95-row d95-end"><button data-code="film">Code of this window</button></p>
 </section>
 
 <section class="d95-window" id="photos" data-closed data-x="200" data-y="30" data-w="640">
@@ -204,7 +205,7 @@ Change this text and close the window: it asks first.</textarea>
     <p>One CSS file, one JavaScript file, no framework, no build. Every window here is a section of plain HTML, every part shows its code.</p>
     <ul>
       <li><a href="hello.html">A first window in 19 lines</a></li>
-      <li><a href="examples/portfolio.html">A portfolio in 40 lines</a></li>
+      <li><a href="examples/portfolio.html">A portfolio in less than 40 lines</a></li>
       <li><a href="examples/page.html">A long page, every window is a section</a></li>
       <li><a href="demo/accessibility.html">Contrast, keyboard, screen reader</a></li>
     </ul>

@@ -28,8 +28,21 @@ test("the first page has at most 20 lines, and the README shows exactly this pag
   for (const f of ["README.md", "README.pl.md"]) expect(readFileSync(join(root, f), "utf8")).toContain("```html\n" + hello + "```");
 });
 
-test("the portfolio has at most 40 lines", () => {
-  expect(readFileSync(join(root, "examples/portfolio.html"), "utf8").trimEnd().split("\n").length).toBeLessThanOrEqual(40);
+test("the portfolio has less than 40 lines", () => {
+  expect(readFileSync(join(root, "examples/portfolio.html"), "utf8").trimEnd().split("\n").length).toBeLessThan(40);
+});
+
+test("every part of the demo shows its code, and it is the code that stands in the file", async ({ page }) => {
+  const flat = (t) => t.replace(/\s+/g, " "), file = flat(readFileSync(join(root, "index.html"), "utf8"));
+  await page.goto("/index.html");
+  await page.waitForSelector("[data-ready]");
+  for (const [id, name] of [["menus", "notes.txt"], ["film", "spheres.mp4"]]) { // these two open it in a window of its own
+    await page.evaluate((i) => { Desktop95.open(i); document.querySelector(`[data-code="${i}"]`).click(); }, id);
+    await expect(page.getByRole("region", { name: `Code of ${name}` })).toBeVisible();
+  }
+  const shown = await page.locator(".demo-pair > .demo-code, [id$=-code] > .d95-body > .demo-code").allTextContents();
+  expect(shown).toHaveLength(8); // fields, list, table, tree, tabs, photos, menus, film
+  for (const code of shown) expect(file).toContain(flat(code));
 });
 
 test("a screen reader finds the window, its buttons, the text and the taskbar", async ({ page }) => {

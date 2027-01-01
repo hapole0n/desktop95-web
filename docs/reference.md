@@ -69,7 +69,7 @@ place: `.d95-menubar` and `<div class="d95-toolbar" role="group" aria-label="...
 - `data-buttons="minimize maximize"` is the usual pair, `data-buttons=""` leaves the title bar empty.
 - What is missing in the HTML is made by the script: the taskbar, its buttons, the start menu. Without the script only what you wrote is there, so write the taskbar yourself.
 - Write `<div class="d95-body">` yourself. Then nothing changes its place when the script arrives, the test allows a layout shift of less than 0.001. Give `width` and `height` to pictures and films for the same reason.
-- `.d95-read` is for texts: 16 pixels, lines of at most 68 letters.
+- `.d95-read` is for texts: 16 pixels, with the pixel letters 15, lines of at most `68ch`, that is about 85 letters.
 
 ## Taskbar and start menu
 
@@ -104,7 +104,7 @@ place: `.d95-menubar` and `<div class="d95-toolbar" role="group" aria-label="...
 
 | Class | |
 |---|---|
-| `d95-default` | the button that Enter presses, with a black frame |
+| `d95-default` | the main button, with a black frame. In a question of the script it has the focus, so Enter presses it |
 | `d95-button` | a link that looks like a button |
 | `d95-paper` | white, sunken, for texts and lists |
 | `d95-screen` | black with green letters |
@@ -189,4 +189,4 @@ Own colours are variables on the same element, `node tools/contrast.mjs` checks 
 | most laptops with a fine screen, 2 | 1, 1.5, 2 |
 | most phones, 3 | 1, 1.33334, 1.66667, 2 |
 
-On phones the style sheet chooses the value itself.
+On phones the style sheet chooses the value itself. In a narrow window on an ordinary screen it stays 1.

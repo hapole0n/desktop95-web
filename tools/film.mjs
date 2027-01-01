@@ -1,5 +1,5 @@
 // Films and pictures of the README, taken from the real pages.
-// node tools/film.mjs shoot NAME FOLDER [FROM]   frames of one film as PNG files, NAME: banner, page, keyboard
+// node tools/film.mjs shoot NAME FOLDER          frames of one film as PNG files, NAME: banner, page, keyboard
 // node tools/film.mjs encode NAME FOLDER [PART]  docs/assets/NAME.avif, NAME.webp and FOLDER/NAME.mp4 from the frames, PART: avif, mp4, webp
 // node tools/film.mjs stills                     docs/assets/*.webp: parts, schemes, phones
 //
@@ -193,6 +193,7 @@ async function open(browser, base, file, [width, height], more = {}) {
   await page.clock.install({ time: new Date("1995-08-14T12:33:20") });
   await page.goto(base + file);
   await page.waitForSelector("[data-ready]");
+  await page.evaluate(() => Promise.all([...document.querySelectorAll("video")].map((v) => v.duration || new Promise((r) => { v.preload = "auto"; v.addEventListener("loadeddata", r, { once: true }); v.load(); })))); // with preload="none" a film has no length and would stand still
   await page.clock.pauseAt(new Date("1995-08-14T12:33:40")); // from now on time passes only in steps
   await page.evaluate(async () => { document.documentElement.dataset.scheme = "classic"; await document.fonts.ready; await Promise.all([...document.images].filter((i) => i.loading !== "lazy").map((i) => i.decode().catch(() => {}))); });
   return { context, page };

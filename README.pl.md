@@ -64,7 +64,7 @@ Okno można zwinąć do samego tytułu albo powiększyć na cały ekran. Bez Jav
 </picture>
 
 Strona z filmu to [examples/page.html](examples/page.html), jej polska wersja nazywa się [page.pl.html](examples/page.pl.html). Kule liczy
-[90 wierszy JavaScriptu](demo/balls.mjs). Portfolio w 40 wierszach: [examples/portfolio.html](examples/portfolio.html).
+[90 wierszy JavaScriptu](demo/balls.mjs). Portfolio w niecałych 40 wierszach: [examples/portfolio.html](examples/portfolio.html).
 
 ## Części
 
@@ -74,7 +74,7 @@ Strona z filmu to [examples/page.html](examples/page.html), jej polska wersja na
 | ![Lista drukarek, tabela i drzewo, po prawej ich HTML](docs/assets/lists.webp) | ![Karty, po prawej ich HTML](docs/assets/tabs.webp) |
 | ![Sześć przycisków z małymi obrazkami zestawów kolorów](docs/assets/colours.webp) | ![Cztery zdjęcia chromowanych kul w zagłębionych ramkach, po prawej ich HTML](docs/assets/photos.webp) |
 
-Przyciski, pola, suwaki i paski postępu to zwykłe elementy HTML bez żadnej klasy. Reszta ma klasę albo atrybut:
+Przyciski, pola tekstowe, pola wyboru, suwaki i paski postępu to zwykłe elementy HTML bez żadnej klasy. Reszta ma klasę albo atrybut:
 
 | HTML | Co z tego powstaje |
 |---|---|
@@ -108,14 +108,17 @@ potem `import { open, dialog } from "desktop95-web"` i `import "desktop95-web/de
 
 | Gdzie | Klawisze |
 |---|---|
-| wszędzie | F6 i Shift+F6: następne okno |
+| na pulpicie | F6: następne okno, Shift+F6: poprzednie |
 | skróty, menu, listy | strzałki albo pierwsza litera nazwy |
 | obrazek w pasku tytułu | Enter otwiera menu okna, Przenieś i Rozmiar działają ze strzałkami |
-| menu, karty, zdjęcia | Home, End, Escape jak w innych programach |
+| menu, karty | strzałki, Home, End, w menu także Escape |
+| zdjęcia | strzałka w lewo i w prawo, Escape zamyka |
 
-Dla czytnika ekranu okno jest regionem z nazwą, a jego przyciski mówią na przykład „Zamknij hello.txt”. Zamknięcie jest zapowiadane, a fokus wraca do skrótu,
-który otworzył okno. Klawisz Tab nie dochodzi do tego, co leży za oknem na cały ekran. Kto może wskazywać, ale nie może przeciągać, wybiera w menu okna
-Przenieś, a okno idzie za wskaźnikiem do następnego kliknięcia.
+Na długiej stronie F6 należy do przeglądarki, a do sekcji prowadzi pasek zadań.
+
+Dla czytnika ekranu okno jest regionem z nazwą, a jego przyciski mówią na przykład „Zamknij hello.txt”. Po zamknięciu czytnik dostaje
+komunikat „hello.txt zamknięte”, a fokus wraca do skrótu, który otworzył okno. Klawisz Tab nie dochodzi do tego, co leży za oknem na cały ekran.
+Kto może wskazywać, ale nie może przeciągać, wybiera w menu okna Przenieś, a okno idzie za wskaźnikiem do następnego kliknięcia.
 
 Najniższy kontrast tekstu wynosi 4,59 do 1 (linki w oknie, zestaw forest), a potrzeba 4,5. Tytuł nieaktywnego okna miał w 1995 roku 2,2 do 1, jasnoszary na
 szarym, dlatego tutaj jest biały na ciemniejszym tle. Tabelę liczy w przeglądarce strona [demo/accessibility.html](demo/accessibility.html).
@@ -126,44 +129,46 @@ szarym, dlatego tutaj jest biały na ciemniejszym tle. Tabelę liczy w przegląd
 |---|---|---|
 | ![Długa strona przy szerokości 390 pikseli](docs/assets/phone-page.webp) | ![Jej menu Start ze wszystkimi sekcjami](docs/assets/phone-start.webp) | ![Okno z przyciskami i polami](docs/assets/phone-controls.webp) |
 
-Jeden piksel z 1995 roku musi zająć całkowitą liczbę prawdziwych pikseli, inaczej linie i ikony są nierówne. Dlatego arkusz stylów powiększa stronę
-1,33 raza na ekranie z trzema prawdziwymi pikselami na piksel CSS, 1,5 raza na ekranie z dwoma i od 1,43 do 1,52 raza tam, gdzie ten stosunek nie jest liczbą całkowitą.
-Wszystko, czego można dotknąć, ma co najmniej 24 piksele wysokości i szerokości, co mierzy osobny test.
+Jeden piksel z 1995 roku musi zająć całkowitą liczbę prawdziwych pikseli, inaczej linie i ikony są nierówne. Dlatego arkusz stylów dobiera powiększenie
+do ekranu, od 1,33 do 1,6 raza: 1,33 na ekranie z trzema prawdziwymi pikselami na piksel CSS, 1,5 na ekranie z dwoma. Test sprawdza dziesięć rodzajów
+ekranów. Przyciski, pola, menu, karty, listy i skróty mają dla palca co najmniej 24 piksele wysokości i szerokości, co mierzy osobny test. Linki w tekście
+i w tabeli są niższe, mają od 17 do 19 pikseli.
 
 ## Jak dokładny jest ten wygląd
 
 Wypukła krawędź ma dwie linie światła i dwie cienia. Okna i przyciski wydają się takie same, ale jasne linie stoją w innej kolejności: okno zaczyna się
 od jasnoszarej, a po niej idzie biała, w przycisku jest odwrotnie. Wciśnięty przycisk w oknie nie ma światła wcale, tylko czarną i szarą linię,
 a małe przyciski w pasku tytułu się zapadają. Ramka okna, które zmienia rozmiar, ma 4 piksele, ramka okna z pytaniem 3. Znacznik w polu wyboru to wielokąt o 28
-wierzchołkach na siatce 7 x 7 pikseli, a pole jednokrotnego wyboru tworzą trzy krążki wycięte piksel po pikselu. Dzięki temu kolory można zmieniać, bo nie ma w tym
-obrazków. Tylko przycisk listy rozwijanej jest małym plikiem SVG w arkuszu stylów.
+wierzchołkach na siatce 7 x 7 pikseli, pole jednokrotnego wyboru tworzą trzy krążki wycięte piksel po pikselu, a przycisk listy rozwijanej dziewięć pól, każde w jednym
+kolorze, jedno na drugim. W arkuszu stylów nie ma obrazków, dlatego te części przyjmują kolory zestawu.
 
 Celowe różnice: litery mają 12 pikseli zamiast 11, długie teksty 15 albo 16, tytuły nie są jasnoszare, a do tego doszedł ciemny zestaw kolorów.
 
-**Pikselowe litery.** Przeglądarka wygładza litery i w CSS nie da się tego wyłączyć. Plik `desktop95-pixel.css` (opcjonalny, ładowany po
-`desktop95.css`) dodaje czcionki zbudowane z kwadratów, jeden kwadrat na jeden piksel. Na początku odstępy były nierówne: „partswith”,
-„everywindow”. Były dwie przyczyny. FreeType, który rysuje litery do czcionki, stawia „w” i „j” o cały piksel za daleko w lewo. Poza tym Chromium na
-Linuksie zaokrągla szerokość każdej litery do całych pikseli CSS, co zawodzi przy powiększeniu 1,33: wiersz o długości 337 pikseli miał
-od 331 do 357. Teraz każda litera stoi na środku swojej szerokości, a `text-rendering: geometricPrecision` daje 337 we wszystkich pięciu
-zmierzonych połączeniach ekranu i powiększenia, w najgorszym przypadku 336,6. Czcionki powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.py), są w nich wszystkie
-litery Europy Środkowej i cyrylica.
+**Pikselowe litery.** Przeglądarka wygładza litery, a standardowy CSS nie ma na to przełącznika (`-webkit-font-smoothing` działa tylko w macOS). Plik
+`desktop95-pixel.css` (opcjonalny, ładowany po `desktop95.css`) dodaje czcionki zbudowane z kwadratów, jeden kwadrat na jeden piksel. Na początku odstępy
+były nierówne: „partswith”, „everywindow”. Były dwie przyczyny. FreeType, który rysuje litery do czcionki, stawia „w” i „j” o cały piksel za daleko w lewo.
+Poza tym Chromium na Linuksie zaokrągla szerokość każdej litery do całych pikseli CSS, co zawodzi, gdy strona jest powiększona: na ekranach telefonów
+wiersz o długości 330 pikseli miał od 322 do 347. Teraz każda litera stoi na środku swojej szerokości, a `text-rendering: geometricPrecision` daje 330 na
+wszystkich sześciu zmierzonych ekranach, w najgorszym przypadku 329,6. Czcionki powstają z czcionek Liberation w [tools/make_fonts.py](tools/make_fonts.py).
+Mają 435 znaków: alfabet łaciński z literami polskimi, czeskimi, węgierskimi i tureckimi oraz cyrylicę, od ukraińskiej po serbską.
 
 ## Rozmiar i szybkość
 
 | Plik | Po spakowaniu (gzip) | Bez pakowania |
 |---|---:|---:|
-| `desktop95.css` | 9,7 KB | 42,6 KB |
-| `desktop95.js` z komentarzami | 17,5 KB | 55,0 KB |
+| `desktop95.css` | 9,8 KB | 42,8 KB |
+| `desktop95.js` z komentarzami | 17,5 KB | 55,1 KB |
 | pikselowe litery, opcjonalnie | | 41,4 KB w 6 plikach |
 
 | Okna na stronie | Pulpit | Długa strona |
 |---|---:|---:|
-| 1 | 9,8 ms | |
-| 10 | 24,7 ms | 12,7 ms |
-| 50 | 168,2 ms | 61 ms |
+| 1 | 3,5 ms | |
+| 10 | 12,8 ms | 4,5 ms |
+| 50 | 66,1 ms | 11,7 ms |
 
 Czas od chwili, gdy HTML jest gotowy, do chwili, gdy działa każde okno, mediana z 21 wczytań, Chromium 161, dwa rdzenie procesora zajęte też inną pracą.
-Wszystkie liczby są w [results.json](results.json), a `node tools/measure.mjs` mierzy je od nowa. CI kończy się błędem, gdy plik przekroczy swój limit.
+Rozmiary, czasy, kontrast i długości tego wiersza są w [results.json](results.json), a `node tools/measure.mjs` mierzy je od nowa. CI kończy się błędem, gdy plik
+przekroczy swój limit.
 
 ## Co poszło nie tak i co zmieniłem
 
@@ -175,13 +180,14 @@ Wszystkie liczby są w [results.json](results.json), a `node tools/measure.mjs` 
 | każde pytanie przyciemniało pulpit wzorem z kropek | nie dało się czytać okien leżących pod spodem | nic się nie przyciemnia, tak jak w 1995 roku, a kliknięcie obok pytania sprawia, że mruga jego tytuł |
 | podmenu rozwijały się wewnątrz menu Start | testy pytały, czy je widać, a nie gdzie, wyszło to dopiero na filmie z tej strony | otwierają się obok menu, test mierzy ich położenie |
 | długa strona lekko przesuwała się po wczytaniu skryptu | test przesunięcia układu zmierzył 0,0016: przyciski pod filmem, przycisk Start, zegar | arkusz stylów trzyma dla nich wolne miejsce, test dopuszcza mniej niż 0,001 |
-| obrazy testowe w skali 2x były tymi samymi plikami co w skali 1x | oba pliki miały co do bajta ten sam rozmiar: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
+| obrazy testowe w skali 2x nie miały więcej pikseli niż w skali 1x | dziewięć z jedenastu par było co do bajta tym samym plikiem: Playwright domyślnie zapisuje jeden piksel na piksel CSS | obrazy zachowują prawdziwe piksele ekranu, 2x dla pulpitu, 3x dla telefonu |
+| w trybie wysokiego kontrastu znikały pasek postępu i paski przewijania | system usuwa cienie i wzory, a te części nie miały nic innego. Żaden test o nie nie pytał | pasek postępu ma ramkę i kolory systemu, paski przewijania rysuje przeglądarka, test sprawdza jedno i drugie |
 
 ## Inne zestawy
 
-Są starsze zestawy, wymieniam je z pamięci: 98.css i XP.css to arkusze stylów, które ubierają zwykły HTML, a okna i menu zostawiają autorowi strony.
-os-gui to biblioteka JavaScript z menu i oknami. Tutaj obie części są w jednym zestawie, jest tryb dla długich stron i dla telefonów, a klawiaturę i czytnik
-ekranu sprawdzają testy.
+Są starsze zestawy, wymieniam je z pamięci. 98.css i XP.css to arkusze stylów: nadają wygląd zwykłemu HTML-owi, a działanie okien i menu zostawiają autorowi
+strony. os-gui to biblioteka JavaScript z menu i oknami. Tutaj obie części są w jednym zestawie, jest tryb dla długich stron i dla telefonów, a testy sprawdzają
+klawiaturę i to, co dostaje czytnik ekranu.
 
 ## Uruchomienie
 
@@ -190,13 +196,13 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # limit rozmiaru, potem testy w Chromium (102)
+npm test                      # limit rozmiaru, potem testy w Chromium (106)
 node tests/firefox.mjs        # krótki test w Firefoksie, potrzebuje programu geckodriver
 node tools/serve.mjs          # wypisuje adres dema, podwójne kliknięcie index.html też działa
 ```
 
-Filmy z tej strony nagrywa `node tools/film.mjs`. Program przesuwa zegar strony o 1/25 sekundy i robi zdjęcie, klatka po klatce, dlatego wolny komputer daje
-taki sam film jak szybki.
+Klatki filmów z tej strony robi `node tools/film.mjs shoot banner FOLDER` (tak samo `page` i `keyboard`), a `encode` składa z nich AVIF, WebP i MP4, do czego
+potrzebne są ffmpeg i img2webp. Program przesuwa zegar strony o 1/25 sekundy i robi zdjęcie, klatka po klatce, dlatego wolny komputer daje taki sam film jak szybki.
 
 ```text
 desktop95.css          wygląd              desktop95-pixel.css, fonts/   pikselowe litery, opcjonalnie
@@ -220,7 +226,7 @@ zmiana rozmiaru przy lewej i górnej krawędzi, sortowanie tabeli, menu pod praw
 ## O repozytorium
 
 Część mojego portfolio, grudzień 2026 i styczeń 2027. Moja [strona](https://hapole0n.github.io) jest takim samym pulpitem, a to repozytorium zawiera jej ogólną część, napisaną
-od nowa i odchudzoną. Zobacz też [desktop95-films](https://github.com/hapole0n/desktop95-films): filmy z takim pulpitem do plików README.
+od nowa w mniejszej wersji. Zobacz też [desktop95-films](https://github.com/hapole0n/desktop95-films): filmy z takim pulpitem do plików README.
 
 Kod i ikony: licencja MIT. Pikselowe litery: [SIL Open Font License](fonts/OFL.txt). Filmy w pełnej jakości są w
 [wydaniu](https://github.com/hapole0n/desktop95-web/releases/latest). Kontakt: mail@kropyva.com

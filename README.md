@@ -64,8 +64,8 @@ A window rolls up to its title or fills the screen. Without JavaScript the page 
   <img src="docs/assets/page.webp" width="840" alt="The long page scrolls, the title of the window in the upper third turns blue and its button in the taskbar is pressed. The film window fills the screen and goes back, a photo opens in a window">
 </picture>
 
-The page in the film is [examples/page.html](examples/page.html), its Polish twin is [page.pl.html](examples/page.pl.html). The balls
-are computed by [90 lines of JavaScript](demo/balls.mjs). A portfolio in 40 lines: [examples/portfolio.html](examples/portfolio.html).
+The page in the film is [examples/page.html](examples/page.html), the Polish version is [page.pl.html](examples/page.pl.html). The balls
+are computed by [90 lines of JavaScript](demo/balls.mjs). A portfolio in less than 40 lines: [examples/portfolio.html](examples/portfolio.html).
 
 ## The parts
 
@@ -109,10 +109,13 @@ then `import { open, dialog } from "desktop95-web"` and `import "desktop95-web/d
 
 | Where | Keys |
 |---|---|
-| everywhere | F6 and Shift+F6: next window |
+| on a desktop | F6: next window, Shift+F6: the one before |
 | shortcuts, menus, lists | arrow keys, or the first letter of the name |
 | picture in the title bar | Enter opens the menu of the window, Move and Size work with the arrow keys |
-| menus, tabs, photos | Home, End, Escape as in other programs |
+| menus, tabs | arrow keys, Home, End, in menus also Escape |
+| photos | left and right arrow, Escape closes |
+
+On a long page F6 stays with the browser, there the taskbar leads to the sections.
 
 A window is a region with a name, its buttons say "Close hello.txt", closing is announced, and the focus returns to the shortcut
 that opened the window. What lies behind a full window cannot be reached with Tab. For people who point but cannot drag, Move in
@@ -127,9 +130,10 @@ grey, so here it is white on a darker grey. [demo/accessibility.html](demo/acces
 |---|---|---|
 | ![The long page at 390 pixels](docs/assets/phone-page.webp) | ![Its start menu with all sections](docs/assets/phone-start.webp) | ![A window of the demo with buttons and fields](docs/assets/phone-controls.webp) |
 
-One pixel of 1995 has to cover a whole number of real pixels, or lines and icons get uneven. So the style sheet enlarges by 1.33 on a
-screen with three real pixels for a CSS pixel, by 1.5 on a screen with two, and by 1.43 to 1.52 where the ratio is not a whole number.
-Everything that can be touched is at least 24 pixels high and wide, a test measures it.
+One pixel of 1995 has to cover a whole number of real pixels, or lines and icons get uneven. So the style sheet chooses the enlargement by
+the screen, from 1.33 to 1.6: 1.33 on a screen with three real pixels for a CSS pixel, 1.5 on a screen with two. A test checks ten kinds of
+screens. Buttons, fields, menus, tabs, lists and shortcuts are at least 24 pixels high and wide for a finger, a test measures it. Links
+inside a text or a table are lower, 17 to 19 pixels.
 
 ## How exact it is
 
@@ -137,35 +141,37 @@ A raised edge has two lines of light and two of shadow. Windows and buttons look
 a different order: a window begins with light grey and then white, a button with white and then light grey. A push button that is
 pressed has no light at all, only a black and a grey line, while the small buttons in the title bar sink. The frame of a window that
 can be resized is 4 pixels, of a dialog 3. The check mark is a polygon with 28 corners on 7 x 7 pixels, a radio button is three
-discs that are cut out pixel by pixel. There are no pictures in it, so the colours can change. Only the button of a drop-down
-list is a small SVG inside the style sheet.
+discs that are cut out pixel by pixel, the button of a drop-down list is nine areas of one colour each, one on another. There are no
+pictures in the style sheet, so these parts take the colours of the scheme.
 
 What differs from 1995 on purpose: letters of 12 pixels, not 11, long texts of 15 or 16, no light grey titles, and a dark scheme.
 
-**Pixel letters.** A browser smooths letters, and nothing in CSS switches this off. `desktop95-pixel.css` (optional, load it after
-`desktop95.css`) brings fonts whose letters are made of squares, one square for one pixel. At first the spaces were uneven: "partswith",
-"everywindow". There were two reasons. FreeType, which draws the letters for the font, puts "w" and "j" a whole pixel too far to the left. And Chromium
-on Linux rounds the width of every letter to whole CSS pixels, which goes wrong when a page is enlarged by 1.33: a line of 337 pixels
-became 331 to 357 long. Now every letter stands in the middle of its width, and `text-rendering: geometricPrecision` gives 337 in all
-five combinations of screen and zoom that were measured, 336.6 in the worst case. [tools/make_fonts.py](tools/make_fonts.py) makes the fonts from the Liberation fonts, with all
-letters of Central Europe and Cyrillic.
+**Pixel letters.** A browser smooths letters, and standard CSS has no switch for this (`-webkit-font-smoothing` works only on macOS).
+`desktop95-pixel.css` (optional, load it after `desktop95.css`) brings fonts whose letters are made of squares, one square for one pixel.
+At first the spaces were uneven: "partswith", "everywindow". There were two reasons. FreeType, which draws the letters for the font, puts
+"w" and "j" a whole pixel too far to the left. And Chromium on Linux rounds the width of every letter to whole CSS pixels, which goes wrong
+when a page is enlarged: on the screens of phones a line of 330 pixels was 322 to 347 long. Now every letter stands in the middle of its
+width, and `text-rendering: geometricPrecision` gives 330 on the six screens that were measured, 329.6 in the worst case.
+[tools/make_fonts.py](tools/make_fonts.py) makes the fonts from the Liberation fonts. They have 435 characters: Latin with the letters of
+Polish, Czech, Hungarian and Turkish, and Cyrillic from Ukrainian to Serbian.
 
 ## Size and speed
 
 | File | Packed (gzip) | As it is |
 |---|---:|---:|
-| `desktop95.css` | 9.7 KB | 42.6 KB |
-| `desktop95.js`, with its comments | 17.5 KB | 55.0 KB |
+| `desktop95.css` | 9.8 KB | 42.8 KB |
+| `desktop95.js`, with its comments | 17.5 KB | 55.1 KB |
 | pixel letters, optional | | 41.4 KB in 6 files |
 
 | Windows on the page | Desktop | Long page |
 |---|---:|---:|
-| 1 | 9.8 ms | |
-| 10 | 24.7 ms | 12.7 ms |
-| 50 | 168.2 ms | 61 ms |
+| 1 | 3.5 ms | |
+| 10 | 12.8 ms | 4.5 ms |
+| 50 | 66.1 ms | 11.7 ms |
 
 From the moment the HTML is there until every window can be used, median of 21 loads, Chromium 161 on two processor cores that were shared with
-other work. All numbers are in [results.json](results.json), `node tools/measure.mjs` measures again. CI fails when a file grows over its budget.
+other work. Sizes, times, contrast and the lengths of that line are in [results.json](results.json), `node tools/measure.mjs` measures them
+again. CI fails when a file grows over its budget.
 
 ## What went wrong and what I changed
 
@@ -177,13 +183,14 @@ other work. All numbers are in [results.json](results.json), `node tools/measure
 | every question dimmed the desktop with a pattern of dots | the text of the windows behind it could not be read | nothing is dimmed, as in 1995, a click beside the question makes its title blink |
 | submenus unfolded inside the start menu | the tests asked whether they can be seen, not where, it showed only in the film of this page | they open beside the menu, a test measures the place |
 | the long page moved a little when the script arrived | the test of the layout shift measured 0.0016: buttons under the film, start button, clock | the style sheet keeps their places free, the test allows less than 0.001 |
-| the test pictures at 2x were the same files as at 1x | both files had the same size to the byte: Playwright saves one pixel for a CSS pixel unless it is told otherwise | the pictures keep the real pixels of the screen, 2x for the desktop, 3x for the phone |
+| the test pictures at 2x had no more pixels than those at 1x | nine of eleven pairs were the same file to the byte: Playwright saves one pixel for a CSS pixel unless it is told otherwise | the pictures keep the real pixels of the screen, 2x for the desktop, 3x for the phone |
+| in high contrast the progress bar and the scroll bars were gone | the system takes shadows and patterns away, and these parts had nothing else. No test had asked for them | the progress bar has a frame and the colours of the system, the scroll bars are those of the browser, a test checks both |
 
 ## Others
 
-There are older kits, named here from memory: 98.css and XP.css are style sheets that dress plain HTML and leave windows and menus to you.
-os-gui is a JavaScript library with menus and windows. Here both parts are in one set, it has a mode for long pages and for phones,
-and keyboard and screen reader are part of the tests.
+There are older kits, named here from memory. 98.css and XP.css are style sheets: they give plain HTML the look and leave the behaviour of
+windows and menus to you. os-gui is a JavaScript library with menus and windows. Here both parts are in one set, it has a mode for long
+pages and for phones, and the tests check the keyboard and what a screen reader gets.
 
 ## Run it
 
@@ -192,13 +199,14 @@ git clone https://github.com/hapole0n/desktop95-web
 cd desktop95-web
 npm ci
 npx playwright install chromium
-npm test                      # size budget, then 102 tests in Chromium
+npm test                      # size budget, then 106 tests in Chromium
 node tests/firefox.mjs        # a short test in Firefox, needs geckodriver
 node tools/serve.mjs          # prints the address of the demo, a double click on index.html works too
 ```
 
-`node tools/film.mjs` records the films of this page. It moves the clock of the page by 1/25 of a second and takes a picture, frame after frame,
-so a slow computer gives the same film as a fast one.
+`node tools/film.mjs shoot banner FOLDER` takes the frames of a film of this page (also `page` and `keyboard`), `encode` makes AVIF, WebP
+and MP4 of them with ffmpeg and img2webp. The program moves the clock of the page by 1/25 of a second and takes a picture, frame after
+frame, so a slow computer gives the same film as a fast one.
 
 ```text
 desktop95.css          the look            desktop95-pixel.css, fonts/   pixel letters, optional

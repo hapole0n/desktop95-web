@@ -1,6 +1,6 @@
 // Films and pictures of the README, taken from the real pages.
 // node tools/film.mjs shoot NAME FOLDER [FROM]   frames of one film as PNG files, NAME: banner, page, keyboard
-// node tools/film.mjs encode NAME FOLDER         docs/assets/NAME.avif, NAME.webp and FOLDER/NAME.mp4 from the frames
+// node tools/film.mjs encode NAME FOLDER [PART]  docs/assets/NAME.avif, NAME.webp and FOLDER/NAME.mp4 from the frames, PART: avif, mp4, webp
 // node tools/film.mjs stills                     docs/assets/*.webp: parts, schemes, phones
 //
 // The page is not filmed while it runs. Its clock stands still, every frame moves it on by 1/25 of a second: timers, animations and
@@ -215,12 +215,12 @@ async function shoot(name, folder) {
 const run = (...a) => execFileSync(a[0], a.slice(1), { stdio: ["ignore", "ignore", "inherit"] });
 /** Every pixel of the desktop is 2 x 2 pixels of the film, so 4:2:0 loses no colour when four pixels are averaged. The tags say which colours these are, without them they shift. */
 const COLOUR = "scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=area+accurate_rnd+full_chroma_int,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709";
-function encode(name, folder, { crf = 34, slow = 4, quality = 62 } = {}) {
+function encode(name, folder, only, { crf = 34, slow = 4, quality = 62 } = {}) {
   const input = ["-framerate", String(FPS), "-i", join(folder, "%04d.png")], frames = readdirSync(folder).filter((f) => /^\d+\.png$/.test(f)).sort();
-  run("ffmpeg", "-v", "error", "-y", ...input, "-vf", COLOUR, "-c:v", "libsvtav1", "-preset", "6", "-crf", String(crf), "-g", String(FPS * 4), "-svtav1-params", "tune=0:scm=1", "-map_metadata", "-1", "-loop", "0", join(ASSETS, `${name}.avif`));
-  run("ffmpeg", "-v", "error", "-y", ...input, "-vf", COLOUR, "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-movflags", "+faststart", "-map_metadata", "-1", join(folder, `${name}.mp4`));
+  if (!only || only === "avif") run("ffmpeg", "-v", "error", "-y", ...input, "-vf", COLOUR, "-c:v", "libsvtav1", "-preset", "6", "-crf", String(crf), "-g", String(FPS * 4), "-svtav1-params", "tune=0:scm=1", "-map_metadata", "-1", "-loop", "0", join(ASSETS, `${name}.avif`));
+  if (!only || only === "mp4") run("ffmpeg", "-v", "error", "-y", ...input, "-vf", COLOUR, "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-movflags", "+faststart", "-map_metadata", "-1", join(folder, `${name}.mp4`));
   const some = frames.filter((_, i) => i % slow === 0).map((f) => join(folder, f)); // for browsers without AVIF: fewer frames
-  run("img2webp", "-loop", "0", "-mixed", "-q", String(quality), "-m", "4", "-d", String((1000 / FPS) * slow), ...some, "-o", join(ASSETS, `${name}.webp`));
+  if (!only || only === "webp") run("img2webp", "-loop", "0", "-mixed", "-q", String(quality), "-m", "4", "-d", String((1000 / FPS) * slow), ...some, "-o", join(ASSETS, `${name}.webp`));
 }
 
 async function stills() {
@@ -250,9 +250,9 @@ async function stills() {
   } finally { await browser.close(); server.close(); }
 }
 
-const [what, name, folder] = process.argv.slice(2);
+const [what, name, folder, part] = process.argv.slice(2);
 mkdirSync(ASSETS, { recursive: true });
 if (what === "shoot" && FILMS[name] && folder) await shoot(name, folder);
-else if (what === "encode" && FILMS[name] && folder) encode(name, folder);
+else if (what === "encode" && FILMS[name] && folder) encode(name, folder, part);
 else if (what === "stills") await stills();
-else { console.error("node tools/film.mjs shoot banner|page|keyboard FOLDER, encode banner|page|keyboard FOLDER, stills"); process.exitCode = 1; }
+else { console.error("node tools/film.mjs shoot banner|page|keyboard FOLDER, encode banner|page|keyboard FOLDER [avif|mp4|webp], stills"); process.exitCode = 1; }

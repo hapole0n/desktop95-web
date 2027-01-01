@@ -2,7 +2,7 @@
   "name": "desktop95-web",
   "version": "0.1.0",
   "description": "A desktop from 1995 for the browser: one CSS file, one JavaScript file, no framework, no build.",
-  "license": "MIT",
+  "license": "MIT AND OFL-1.1",
   "author": "Oleh Kropyva <github@kropyva.com>",
   "repository": "github:hapole0n/desktop95-web",
   "type": "module",
